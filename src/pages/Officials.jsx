@@ -4,41 +4,13 @@ import { Link } from "react-router-dom";
 const groups = [
   ["Municipal Mayor", "Mayor.jpg", "/mayor"],
   ["Municipal Vice Mayor", "ViceMayor.jpg", "/vice-mayor"],
-  [
-    "Municipal Employees",
-    "mabini-seal.jpg",
-    "/members?group=Municipal%20Employees",
-  ],
-  [
-    "Barangay Officials",
-    "barangay.png",
-    "/members?group=Barangay%20Officials",
-  ],
-  [
-    "SK Officials (Sangguniang Kabataan)",
-    "SK.jpg",
-    "/members?group=SK%20Officials",
-  ],
-  [
-    "Department of Education (DepEd) Officials",
-    "deped.png",
-    "/members?group=DepEd%20Officials",
-  ],
-  [
-    "Philippine National Police (PNP) Officials",
-    "pnp.png",
-    "/members?group=PNP%20Officials",
-  ],
-  [
-    "MFS (Mabini Fire Station) Officials",
-    "mbp.png",
-    "/members?group=Mabini%20Fire%20Station",
-  ],
-  [
-    "Job Order (JO) Officials",
-    "jo.jpg",
-    "/members?group=Job%20Order",
-  ],
+  ["Municipal Employees", "mabini-seal.jpg"],
+  ["Barangay Officials", "barangay.png"],
+  ["SK Officials (Sangguniang Kabataan)", "SK.jpg"],
+  ["Department of Education (DepEd) Officials", "deped.png"],
+  ["Philippine National Police (PNP) Officials", "pnp.png"],
+  ["MFS (Mabini Fire Station) Officials", "mbp.png"],
+  ["Job Order (JO) Officials", "jo.jpg"],
 ];
 
 export default function Officials() {
@@ -53,32 +25,38 @@ export default function Officials() {
       </div>
 
       <div className="cards officials-grid">
-        {groups.map(([title, img, to]) => (
-          <Link
-            to={to}
-            className="card member-card officials-card"
-            key={title}
-          >
-            <div className="officials-image-wrapper">
-              <img
-                className={
-                  title.includes("Mayor") ? "" : "logo"
-                }
-                src={`/images/${img}`}
-                alt={title}
-              />
-            </div>
+        {groups.map(([title, img, customLink]) => {
+          const to =
+            customLink ||
+            `/members?group=${encodeURIComponent(title)}`;
 
-            <div className="card-body">
-              <h3>{title}</h3>
-              <p>
-                {title.includes("Mayor")
-                  ? "View official profile →"
-                  : "View members →"}
-              </p>
-            </div>
-          </Link>
-        ))}
+          return (
+            <Link
+              to={to}
+              className="card member-card officials-card"
+              key={title}
+            >
+              <div className="officials-image-wrapper">
+                <img
+                  className={
+                    title.includes("Mayor") ? "" : "logo"
+                  }
+                  src={`/images/${img}`}
+                  alt={title}
+                />
+              </div>
+
+              <div className="card-body">
+                <h3>{title}</h3>
+                <p>
+                  {title.includes("Mayor")
+                    ? "View official profile →"
+                    : "View members →"}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
