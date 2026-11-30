@@ -32,41 +32,65 @@ const hotlines = [
   ],
 ];
 
+// Supports Supabase URLs and older local image filenames.
+function getPlaceImageUrl(image) {
+  if (!image) return "";
+
+  if (image.startsWith("http://") || image.startsWith("https://")) {
+    return image;
+  }
+
+  if (image.startsWith("/")) {
+    return image;
+  }
+
+  return `/images/${image}`;
+}
+
 export default function Home() {
   const [places, setPlaces] = useState([]);
   const [placesLoading, setPlacesLoading] = useState(true);
   const [placesError, setPlacesError] = useState("");
   const [selectedPlace, setSelectedPlace] = useState(null);
 
-  useEffect(() => {
-    fetchPlaces();
-  }, []);
-
   async function fetchPlaces() {
     setPlacesLoading(true);
     setPlacesError("");
 
-    const { data, error } = await supabase
-      .from("places")
-      .select("*")
-      .order("created_at", { ascending: true });
+    try {
+      const { data, error } = await supabase
+        .from("places")
+        .select("*")
+        .order("created_at", { ascending: true });
 
-    if (error) {
-      console.error("Error fetching featured places:", error.message);
-      setPlacesError("Unable to load featured places. Please try again later.");
-      setPlaces([]);
-    } else {
-      setPlaces(
-        (data || []).map((item) => ({
-          ...item,
-          img: item.image_url,
-          bestTime: item.best_time,
-        }))
+      if (error) {
+        throw error;
+      }
+
+      const formattedPlaces = (data || []).map((item) => ({
+        ...item,
+        image_url: getPlaceImageUrl(item.image_url || item.img),
+        bestTime: item.best_time || item.bestTime || "",
+        activities: item.activities || "",
+      }));
+
+      setPlaces(formattedPlaces);
+    } catch (error) {
+      console.error("Error fetching featured places:", error);
+
+      setPlacesError(
+        "Unable to load featured places. Please try again later."
       );
-    }
 
-    setPlacesLoading(false);
+      setPlaces([]);
+    } finally {
+      setPlacesLoading(false);
+    }
   }
+
+  useEffect(() => {
+    fetchPlaces();
+  }, []);
 
   return (
     <main>
@@ -117,7 +141,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mabini-official-hero__bottom"></div>
+        <div className="mabini-official-hero__bottom" />
       </section>
 
       {/* ABOUT MABINI */}
@@ -153,7 +177,7 @@ export default function Home() {
         <NewsCarousel />
       </section>
 
-      {/* FEATURED PLACES - SUPABASE */}
+      {/* FEATURED PLACES */}
       <section id="places" className="section pale">
         <div className="section-heading">
           <p className="eyebrow green">EXPLORE THE COMMUNITY</p>
@@ -183,9 +207,10 @@ export default function Home() {
                 onClick={() => setSelectedPlace(place)}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
+                aria-label={`View details about ${place.title}`}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
                     setSelectedPlace(place);
                   }
                 }}
@@ -204,7 +229,11 @@ export default function Home() {
 
                 <div className="card-body">
                   <h3>{place.title}</h3>
-                  <p>{place.description || "Discover this destination in Mabini."}</p>
+
+                  <p>
+                    {place.description ||
+                      "Discover this destination in Mabini."}
+                  </p>
                 </div>
               </article>
             ))}
