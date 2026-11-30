@@ -109,9 +109,7 @@ export default function NewsCarousel() {
 
   return (
     <section className="community-news" id="news">
-      <p className="community-news__kicker">FROM OUR COMMUNITY</p>
-      <h2 className="community-news__title">News &amp; Community Events</h2>
-
+      
       <div
         className="community-news__carousel"
         role="region"

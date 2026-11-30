@@ -1,3 +1,4 @@
+
 import NewsCarousel from "../components/NewsCarousel.jsx";
 
 const places = [
@@ -64,19 +65,65 @@ const hotlines = [
 export default function Home() {
   return (
     <main>
-      {/* HOME */}
-      <section id="home" className="hero">
-        <img src="/images/welcome-mabini.jpg" alt="Welcome to Mabini sign" />
-        <div className="hero-shade" />
-        <div className="hero-copy">
-          <p className="eyebrow">WELCOME TO</p>
-          <h2>MABINI, PANGASINAN</h2>
-          <p>
-            Discover our community, local destinations, and public services.
+      {/* OFFICIAL GOVERNMENT-STYLE HERO */}
+      <section id="home" className="mabini-official-hero">
+        <div className="mabini-official-hero__background">
+          <img
+            src="/images/welcome-mabini.jpg"
+            alt="Welcome to Mabini, Pangasinan"
+          />
+        </div>
+
+        <div className="mabini-official-hero__overlay" />
+
+        <div className="mabini-official-hero__content">
+          <div className="mabini-official-hero__seal">
+            <img
+              src="/images/mabini-seal.jpg"
+              alt="Municipality of Mabini seal"
+            />
+          </div>
+
+          <p className="mabini-official-hero__eyebrow">
+            REPUBLIC OF THE PHILIPPINES
           </p>
-          <a className="button" href="#about">
-            Explore Mabini
-          </a>
+
+          <div className="mabini-official-hero__divider" />
+
+          <h1>
+            WELCOME TO
+            <span>MABINI</span>
+          </h1>
+
+          <p className="mabini-official-hero__location">
+            MUNICIPALITY OF MABINI, PANGASINAN
+          </p>
+
+          <p className="mabini-official-hero__description">
+            Discover our municipality, explore our communities,
+            and learn more about the programs, services, and
+            opportunities we offer to our people.
+          </p>
+
+          <div className="mabini-official-hero__buttons">
+            <a
+              href="#about"
+              className="mabini-hero-btn mabini-hero-btn--gold"
+            >
+              Explore Mabini <span>→</span>
+            </a>
+
+            <a
+              href="#services"
+              className="mabini-hero-btn mabini-hero-btn--outline"
+            >
+              Our Services
+            </a>
+          </div>
+        </div>
+
+        <div className="mabini-official-hero__bottom">
+
         </div>
       </section>
 
@@ -88,24 +135,27 @@ export default function Home() {
             alt="Mabini Municipal Town Hall"
           />
         </div>
+
         <div className="about-copy">
           <p className="eyebrow green">GET TO KNOW OUR TOWN</p>
           <h2>About Mabini</h2>
           <p>
-            Welcome to the Municipality of Mabini, in the Province of
-            Pangasinan. This website is a place to learn about the municipality,
-            explore local places, and find information about municipal services
-            and community updates.
+            Once known as “Balincaguing” or “Home of Bats”, Mabini was
+            originally a part of Zambales, existing as a town as early as 1800
+            under the leadership of Don Isidro Puzon. The first site of the town
+            was known as Conventa until the locals had to evacuate because of
+            the great flood in 1832.
           </p>
         </div>
       </section>
 
-      {/* NEWS & EVENTS - MOVED ABOVE FEATURED PLACES */}
+      {/* NEWS & EVENTS */}
       <section id="news" className="section pale">
         <div className="section-heading">
           <p className="eyebrow green">FROM OUR COMMUNITY</p>
           <h2>News &amp; Community Events</h2>
         </div>
+
         <NewsCarousel />
       </section>
 
@@ -115,6 +165,7 @@ export default function Home() {
           <p className="eyebrow green">EXPLORE THE COMMUNITY</p>
           <h2>Featured Places</h2>
         </div>
+
         <div className="cards">
           {places.map(([title, desc, img]) => (
             <article className="card" key={title}>
@@ -134,6 +185,7 @@ export default function Home() {
           <p className="eyebrow green">PUBLIC INFORMATION</p>
           <h2>Municipal Services</h2>
         </div>
+
         <div className="service-grid">
           {services.map(([title, desc], i) => (
             <div className="service" key={title}>
@@ -143,13 +195,14 @@ export default function Home() {
             </div>
           ))}
         </div>
+
         <p className="note centered">
           Sample service descriptions only. Add verified requirements, office
           details, and official contact information before publishing.
         </p>
       </section>
 
-      {/* CONTACT */}
+      {/* EMERGENCY HOTLINES */}
       <section id="contact" className="section contact">
         <div className="section-heading">
           <p className="eyebrow green">LOCAL GOVERNMENT UNIT OF MABINI</p>
@@ -159,6 +212,7 @@ export default function Home() {
             offices.
           </p>
         </div>
+
         <div className="hotline-grid">
           {hotlines.map(([title, ...nums]) => (
             <div className="hotline-card" key={title}>

@@ -152,10 +152,6 @@ export default function NewsArticle() {
 
         <div className="article-hero-inner">
 
-          <Link to="/#news" className="article-back-link">
-            <span>←</span> Back to News & Events
-          </Link>
-
           <div className="article-hero-information">
 
             <div className="article-category">
@@ -278,7 +274,7 @@ export default function NewsArticle() {
             </div>
 
             <div className="article-content-bottom">
-              <Link to="/#news" className="article-bottom-back">
+              <Link to="/#news" className="article-more-news">
                 ← Back to News & Events
               </Link>
             </div>

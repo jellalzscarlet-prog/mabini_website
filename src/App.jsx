@@ -1,8 +1,8 @@
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
-import Sidebar from "./components/Sidebar.jsx";
+import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 
 import Home from "./pages/Home.jsx";
@@ -22,7 +22,6 @@ import ManageOfficials from "./pages/admin/ManageOfficials.jsx";
 import ManageProcurement from "./pages/admin/ManageProcurement.jsx";
 
 export default function App() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
   const isAdminRoute = location.pathname.startsWith("/admin");
@@ -48,20 +47,9 @@ export default function App() {
 
   return (
     <>
-      {!isAdminRoute && (
-        <Sidebar
-          open={sidebarOpen}
-          onOpenChange={setSidebarOpen}
-        />
-      )}
+      {!isAdminRoute && <Header />}
 
-      <div
-        className={
-          !isAdminRoute && sidebarOpen
-            ? "page-content sidebar-open"
-            : "page-content"
-        }
-      >
+      <div className="page-content">
         <Routes>
           {/* Public Website */}
           <Route path="/" element={<Home />} />

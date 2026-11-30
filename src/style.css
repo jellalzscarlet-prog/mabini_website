@@ -503,10 +503,10 @@ section[id] {
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-
 .community-news__excerpt {
   display: -webkit-box;
   -webkit-line-clamp: 4;
+  line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   max-width: 590px;
@@ -516,6 +516,7 @@ section[id] {
   line-height: 1.55;
   font-weight: 500;
 }
+
 
 .community-news__cta {
   display: inline-flex;
@@ -3864,5 +3865,687 @@ footer p {
   .community-news__arrow {
     width: 38px;
     height: 38px;
+  }
+}
+
+
+/* =========================================
+   MABINI OFFICIAL HOMEPAGE HERO
+========================================= */
+
+.mabini-official-hero {
+  position: relative;
+  width: 100%;
+  min-height: 680px;
+  height: calc(100vh - 80px);
+  max-height: 850px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #103e2b;
+  color: #fff;
+  isolation: isolate;
+}
+
+/* BACKGROUND IMAGE */
+
+.mabini-official-hero__background {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+}
+
+.mabini-official-hero__background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: mabiniHeroZoom 18s ease-in-out infinite alternate;
+}
+
+/* DARK GREEN OVERLAY */
+
+.mabini-official-hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 43, 28, 0.94) 0%,
+      rgba(10, 57, 37, 0.80) 48%,
+      rgba(8, 39, 27, 0.35) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(5, 30, 20, 0.55),
+      transparent 45%
+    );
+}
+
+/* MAIN CONTENT */
+
+.mabini-official-hero__content {
+  width: 100%;
+  max-width: 1200px;
+  padding: 65px 55px;
+  text-align: left;
+  animation: mabiniHeroEntrance 1s ease both;
+}
+
+/* MUNICIPAL SEAL */
+
+.mabini-official-hero__seal {
+  width: 105px;
+  height: 105px;
+  margin-bottom: 25px;
+  padding: 5px;
+  border: 2px solid #d9bd70;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.mabini-official-hero__seal img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+/* EYEBROW */
+
+.mabini-official-hero__eyebrow {
+  margin: 0;
+  color: #e4ce8b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+/* GOLD DIVIDER */
+
+.mabini-official-hero__divider {
+  width: 75px;
+  height: 3px;
+  margin: 20px 0;
+  background: #d9bd70;
+}
+
+/* MAIN HEADING */
+
+.mabini-official-hero__content h1 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(38px, 6vw, 76px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 1px;
+}
+
+.mabini-official-hero__content h1 span {
+  color: #e4ce8b;
+  font-size: clamp(65px, 9vw, 112px);
+  letter-spacing: 3px;
+}
+
+/* LOCATION */
+
+.mabini-official-hero__location {
+  margin: 18px 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+/* DESCRIPTION */
+
+.mabini-official-hero__description {
+  max-width: 600px;
+  margin: 22px 0 30px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+/* BUTTONS */
+
+.mabini-official-hero__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.mabini-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 50px;
+  padding: 13px 25px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.mabini-hero-btn--gold {
+  color: #173c2a;
+  background: #e4ce8b;
+  border: 1px solid #e4ce8b;
+}
+
+.mabini-hero-btn--gold:hover {
+  color: #fff;
+  background: #14583b;
+  border-color: #fff;
+  transform: translateY(-3px);
+}
+
+.mabini-hero-btn--outline {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: transparent;
+}
+
+.mabini-hero-btn--outline:hover {
+  color: #173c2a;
+  background: #fff;
+  transform: translateY(-3px);
+}
+
+/* BOTTOM INFORMATION */
+
+.mabini-official-hero__bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 5%;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(5, 30, 20, 0.35);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.mabini-official-hero__bottom a {
+  color: #e4ce8b;
+  text-decoration: none;
+}
+
+/* SUBTLE ENTRANCE ANIMATION */
+
+@keyframes mabiniHeroEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mabiniHeroZoom {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.06);
+  }
+}
+
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 900px) {
+  .mabini-official-hero {
+    min-height: 620px;
+    height: 85vh;
+    max-height: 800px;
+  }
+
+  .mabini-official-hero__content {
+    padding: 45px 35px 90px;
+  }
+
+  .mabini-official-hero__seal {
+    width: 90px;
+    height: 90px;
+  }
+
+  .mabini-official-hero__content h1 {
+    font-size: clamp(36px, 6vw, 60px);
+  }
+
+  .mabini-official-hero__content h1 span {
+    font-size: clamp(60px, 9vw, 90px);
+  }
+
+  .mabini-official-hero__description {
+    max-width: 520px;
+    font-size: 16px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+  .mabini-official-hero {
+    min-height: 680px;
+    height: auto;
+    max-height: none;
+    padding: 45px 0 100px;
+    align-items: center;
+  }
+
+  .mabini-official-hero__background img {
+    object-position: center;
+  }
+
+  .mabini-official-hero__overlay {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(7, 43, 28, 0.94),
+        rgba(7, 43, 28, 0.78)
+      ),
+      linear-gradient(
+        0deg,
+        rgba(5, 30, 20, 0.65),
+        transparent 70%
+      );
+  }
+
+  .mabini-official-hero__content {
+    width: 100%;
+    padding: 25px 22px;
+    text-align: left;
+  }
+
+  .mabini-official-hero__seal {
+    width: 75px;
+    height: 75px;
+    margin-bottom: 20px;
+  }
+
+  .mabini-official-hero__eyebrow {
+    font-size: 9px;
+    letter-spacing: 2px;
+    line-height: 1.6;
+  }
+
+  .mabini-official-hero__divider {
+    width: 55px;
+    margin: 15px 0;
+  }
+
+  .mabini-official-hero__content h1 {
+    font-size: clamp(30px, 8vw, 40px);
+    line-height: 1.1;
+    gap: 5px;
+  }
+
+  .mabini-official-hero__content h1 span {
+    font-size: clamp(48px, 14vw, 72px);
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  .mabini-official-hero__location {
+    margin: 15px 0;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    line-height: 1.6;
+  }
+
+  .mabini-official-hero__description {
+    max-width: 100%;
+    margin: 18px 0 25px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .mabini-official-hero__buttons {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .mabini-hero-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    font-size: 12px;
+  }
+
+  .mabini-official-hero__bottom {
+    right: 0;
+    left: 0;
+    bottom: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 13px 22px;
+    font-size: 8px;
+    letter-spacing: 1px;
+    line-height: 1.5;
+  }
+
+  .mabini-official-hero__bottom a {
+    display: none;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+  .mabini-official-hero {
+    min-height: 650px;
+  }
+
+  .mabini-official-hero__content {
+    padding-right: 17px;
+    padding-left: 17px;
+  }
+
+  .mabini-official-hero__content h1 {
+    font-size: 29px;
+  }
+
+  .mabini-official-hero__content h1 span {
+    font-size: 48px;
+  }
+
+  .mabini-official-hero__description {
+    font-size: 13px;
+  }
+
+  .mabini-hero-btn {
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .mabini-official-hero__content,
+  .mabini-official-hero__background img {
+    animation: none;
+  }
+
+  .mabini-hero-btn {
+    transition: none;
+  }
+}
+
+/* Header — all classes prefixed .mabini-header to avoid clashing with
+   the existing .site-header used inside the sidebar. */
+
+.mabini-header {
+  position: sticky;
+  top: 0;
+  z-index: 20; /* below the sidebar (40) and its toggle (50) */
+}
+
+.mabini-header .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- utility bar ---------- */
+.mabini-header__utility {
+  background: #14583b;
+  color: #e6efe9;
+  font-size: 12px;
+}
+
+.mabini-header__utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  padding: 0 24px 0 84px; /* left room for the fixed sidebar toggle */
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.mabini-header__utility p {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.mabini-header__utility-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.mabini-header__utility-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mabini-header__utility-links a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- main bar ---------- */
+.mabini-header__main {
+  background: #fdfcf8;
+  border-bottom: 1px solid #e1e5dc;
+  box-shadow: 0 2px 10px rgba(16, 62, 43, 0.06);
+}
+
+.mabini-header__main-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 72px;
+  padding: 0 24px 0 84px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.mabini-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #14583b;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.mabini-header__brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.mabini-header__brand small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #5a6b61;
+}
+
+.mabini-header__nav {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 24px;
+}
+
+.mabini-header__nav ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+
+.mabini-header__nav ul a {
+  position: relative;
+  display: block;
+  padding: 8px 12px;
+  color: #26352e;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.mabini-header__nav ul a:hover {
+  background: #e9f0e9;
+}
+
+.mabini-header__nav ul a.is-active {
+  color: #14583b;
+  font-weight: 700;
+}
+
+.mabini-header__nav ul a.is-active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  background: #a18442;
+}
+
+.mabini-header__cta {
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #14583b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.mabini-header__cta:hover {
+  background: #0d422b;
+}
+
+.mabini-header a:focus-visible,
+.mabini-header button:focus-visible {
+  outline: 2px solid #a18442;
+  outline-offset: 2px;
+}
+
+.mabini-header__toggle {
+  display: none;
+  margin-left: auto;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #14583b;
+}
+
+/* Sticky header: keep anchored sections from hiding underneath it */
+section[id] {
+  scroll-margin-top: 110px;
+}
+
+/* ---------- tablet / mobile ---------- */
+@media (max-width: 960px) {
+  .mabini-header__utility p {
+    display: none;
+  }
+
+  .mabini-header__utility-inner {
+    justify-content: flex-end;
+    padding: 0 16px;
+  }
+
+  .mabini-header__main-inner {
+    padding: 0 16px 0 76px;
+    min-height: 64px;
+  }
+
+  .mabini-header__toggle {
+    display: inline-flex;
+  }
+
+  .mabini-header__nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px 16px 20px;
+    background: #fdfcf8;
+    border-bottom: 1px solid #e1e5dc;
+    box-shadow: 0 10px 20px rgba(16, 62, 43, 0.1);
+  }
+
+  .mabini-header__nav.is-open {
+    display: flex;
+  }
+
+  .mabini-header__nav ul {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mabini-header__nav ul a {
+    padding: 12px;
+  }
+
+  .mabini-header__nav ul a.is-active::after {
+    left: 12px;
+    right: auto;
+    width: 24px;
+  }
+
+  .mabini-header__cta {
+    text-align: center;
   }
 }
