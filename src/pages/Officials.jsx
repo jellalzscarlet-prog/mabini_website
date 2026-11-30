@@ -24,50 +24,46 @@ export default function Officials() {
         </p>
       </div>
 
+      {/* Mayor and Vice Mayor */}
+      <div className="officials-leadership">
+        {groups.slice(0, 2).map(([title, img, to]) => (
+          <Link to={to} className="leadership-card" key={title}>
+            <div className="leadership-image">
+              <img src={`/images/${img}`} alt={title} />
+            </div>
+
+            <div className="leadership-info">
+              <span>LOCAL GOVERNMENT</span>
+              <h3>{title}</h3>
+              <p>View official profile →</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* Other government groups */}
       <div className="cards officials-grid">
-        {groups.map(([title, img, customLink]) => {
-          const isPortrait = title.includes("Mayor");
+        {groups.slice(2).map(([title, img]) => (
+          <Link
+            to={`/members?group=${encodeURIComponent(title)}`}
+            className="card member-card officials-card"
+            key={title}
+          >
+            <div className="officials-image-wrapper officials-logo-wrapper">
+              <img
+                className="officials-logo"
+                src={`/images/${img}`}
+                alt={title}
+                loading="lazy"
+              />
+            </div>
 
-          const to =
-            customLink ||
-            `/members?group=${encodeURIComponent(title)}`;
-
-          return (
-            <Link
-              to={to}
-              className="card member-card officials-card"
-              key={title}
-            >
-              <div
-                className={`officials-image-wrapper ${
-                  isPortrait
-                    ? "officials-portrait-wrapper"
-                    : "officials-logo-wrapper"
-                }`}
-              >
-                <img
-                  className={
-                    isPortrait
-                      ? "officials-portrait"
-                      : "officials-logo"
-                  }
-                  src={`/images/${img}`}
-                  alt={title}
-                  loading="lazy"
-                />
-              </div>
-
-              <div className="card-body officials-card-body">
-                <h3>{title}</h3>
-                <p>
-                  {isPortrait
-                    ? "View official profile →"
-                    : "View members →"}
-                </p>
-              </div>
-            </Link>
-          );
-        })}
+            <div className="card-body officials-card-body">
+              <h3>{title}</h3>
+              <p>View members →</p>
+            </div>
+          </Link>
+        ))}
       </div>
     </section>
   );

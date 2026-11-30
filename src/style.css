@@ -4918,3 +4918,103 @@ section[id] {
   object-position: center 35%;
   transform: scale(1.08);
 }
+
+
+/* =====================================
+   MAYOR AND VICE MAYOR LEADERSHIP CARDS
+===================================== */
+
+.officials-leadership {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  max-width: 950px;
+  margin: 0 auto 55px;
+}
+
+.leadership-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 12px;
+  text-decoration: none;
+  box-shadow: 0 5px 20px #00000012;
+  border: 1px solid #e8e3d8;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.leadership-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px #00000020;
+}
+
+.leadership-image {
+  width: 100%;
+  height: 350px;
+  padding: 15px;
+  background: #f5f1e7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leadership-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.leadership-info {
+  text-align: center;
+  padding: 24px 18px;
+}
+
+.leadership-info span {
+  color: #a18442;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.leadership-info h3 {
+  color: #14583b;
+  font-size: 22px;
+  margin: 8px 0;
+}
+
+.leadership-info p {
+  color: #68756d;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Other officials cards */
+
+@media (max-width: 900px) {
+  .officials-leadership {
+    gap: 20px;
+  }
+
+  .leadership-image {
+    height: 300px;
+  }
+}
+
+@media (max-width: 550px) {
+  .officials-leadership {
+    grid-template-columns: 1fr;
+    max-width: 380px;
+    gap: 22px;
+    margin-bottom: 40px;
+  }
+
+  .leadership-image {
+    height: 320px;
+  }
+
+  .leadership-info h3 {
+    font-size: 20px;
+  }
+}
