@@ -4802,115 +4802,119 @@ section[id] {
   overflow-wrap: anywhere;
 }
 
-/* =====================================
-   MUNICIPAL OFFICIALS PAGE
-===================================== */
 
-.officials-page {
-  width: 100%;
-}
+/* =====================================
+   OFFICIALS IMAGE ALIGNMENT - REFINED
+===================================== */
 
 .officials-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
   align-items: stretch;
+  gap: 28px;
 }
 
 .officials-card {
   display: flex;
   flex-direction: column;
-  min-width: 0;
   height: 100%;
-  overflow: hidden;
-  text-decoration: none;
+  min-width: 0;
 }
 
 .officials-image-wrapper {
   width: 100%;
-  height: 250px;
-  flex-shrink: 0;
+  height: 260px;
+  flex: 0 0 260px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #ffffff;
+  background: #fff;
 }
 
-/* Mayor and Vice Mayor portraits */
+/* Mayor and Vice Mayor */
+
+.officials-portrait-wrapper {
+  padding: 0;
+}
 
 .officials-portrait {
-  display: block;
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
-  object-position: center top;
+  object-position: center 20%;
 }
 
-/* Other government organization logos */
+/* Organization logos */
 
 .officials-logo-wrapper {
-  padding: 22px;
+  padding: 25px;
 }
 
 .officials-logo {
-  display: block;
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: contain;
-  object-position: center;
+  object-position: center center;
 }
 
-/* Card text alignment */
+/* Text areas */
 
 .officials-card-body {
   flex: 1;
+  min-height: 115px;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   text-align: center;
-  padding: 20px 15px;
+  padding: 18px 14px;
 }
 
 .officials-card-body h3 {
+  margin: 0 0 8px;
+  line-height: 1.35;
   width: 100%;
-  margin: 0 0 10px;
-  color: #14583b;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
 }
 
 .officials-card-body p {
   margin: 0;
 }
 
-/* Tablet */
-
 @media (max-width: 900px) {
   .officials-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
-  }
-
-  .officials-image-wrapper {
-    height: 230px;
   }
 }
-
-/* Mobile */
 
 @media (max-width: 550px) {
   .officials-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
   }
 
   .officials-image-wrapper {
     height: 250px;
+    flex-basis: 250px;
   }
+}
 
-  .officials-card-body {
-    padding: 18px 14px;
-  }
+
+
+/* Mayor and Vice Mayor portrait refinement */
+
+.officials-portrait-wrapper {
+  height: 300px;
+  flex-basis: 300px;
+  background: #f5f1e7;
+  padding: 5px;
+}
+
+.officials-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center 35%;
+  transform: scale(1.08);
 }
