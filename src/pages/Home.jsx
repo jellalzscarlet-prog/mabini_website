@@ -1,4 +1,3 @@
-
 import NewsCarousel from "../components/NewsCarousel.jsx";
 
 const places = [
@@ -77,13 +76,6 @@ export default function Home() {
         <div className="mabini-official-hero__overlay" />
 
         <div className="mabini-official-hero__content">
-          <div className="mabini-official-hero__seal">
-            <img
-              src="/images/mabini-seal.jpg"
-              alt="Municipality of Mabini seal"
-            />
-          </div>
-
           <p className="mabini-official-hero__eyebrow">
             REPUBLIC OF THE PHILIPPINES
           </p>
@@ -100,16 +92,13 @@ export default function Home() {
           </p>
 
           <p className="mabini-official-hero__description">
-            Discover our municipality, explore our communities,
-            and learn more about the programs, services, and
-            opportunities we offer to our people.
+            Discover our municipality, explore our communities, and learn more
+            about the programs, services, and opportunities we offer to our
+            people.
           </p>
 
           <div className="mabini-official-hero__buttons">
-            <a
-              href="#about"
-              className="mabini-hero-btn mabini-hero-btn--gold"
-            >
+            <a href="#about" className="mabini-hero-btn mabini-hero-btn--gold">
               Explore Mabini <span>→</span>
             </a>
 
@@ -122,9 +111,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mabini-official-hero__bottom">
-
-        </div>
+        <div className="mabini-official-hero__bottom"></div>
       </section>
 
       {/* ABOUT MABINI */}
@@ -214,11 +201,28 @@ export default function Home() {
         </div>
 
         <div className="hotline-grid">
-          {hotlines.map(([title, ...nums]) => (
-            <div className="hotline-card" key={title}>
+          {hotlines.map(([title, ...nums], i) => (
+            <div
+              className={`hotline-card${i === 0 ? " hotline-card--primary" : ""}`}
+              key={title}
+            >
               <h3>{title}</h3>
               {nums.map((num) => (
                 <a key={num} href={`tel:${num.replaceAll(" ", "")}`}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                   {num}
                 </a>
               ))}

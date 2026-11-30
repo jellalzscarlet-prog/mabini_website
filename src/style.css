@@ -4549,3 +4549,232 @@ section[id] {
     text-align: center;
   }
 }
+
+/* News carousel: dark text side that fades to the clear photo */
+.community-news__shade {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 30, 19, 0.94) 0%,
+    rgba(7, 30, 19, 0.86) 28%,
+    rgba(7, 30, 19, 0.58) 45%,
+    rgba(7, 30, 19, 0.22) 60%,
+    rgba(7, 30, 19, 0) 72%
+  );
+}
+
+.community-news__headline,
+.community-news__excerpt {
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Tablet: text covers more width, so stretch the fade */
+@media (max-width: 900px) {
+  .community-news__shade {
+    background: linear-gradient(
+      90deg,
+      rgba(7, 30, 19, 0.94) 0%,
+      rgba(7, 30, 19, 0.82) 45%,
+      rgba(7, 30, 19, 0.4) 75%,
+      rgba(7, 30, 19, 0) 100%
+    );
+  }
+}
+
+/* Mobile: text sits at the bottom, so fade from the bottom up */
+@media (max-width: 600px) {
+  .community-news__shade {
+    background: linear-gradient(
+      0deg,
+      rgba(7, 30, 19, 0.95) 0%,
+      rgba(7, 30, 19, 0.85) 45%,
+      rgba(7, 30, 19, 0.35) 75%,
+      rgba(7, 30, 19, 0) 100%
+    );
+  }
+}
+.community-news__shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 24, 15, 0.97) 0%,
+      rgba(5, 24, 15, 0.92) 30%,
+      rgba(5, 24, 15, 0.74) 48%,
+      rgba(5, 24, 15, 0.38) 64%,
+      rgba(5, 24, 15, 0.1) 78%,
+      rgba(5, 24, 15, 0) 90%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(5, 24, 15, 0.55) 0%,
+      rgba(5, 24, 15, 0) 40%
+    );
+}
+
+.community-news__headline,
+.community-news__excerpt {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+/* ---------- Emergency hotlines ---------- */
+.hotline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hotline-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e3e7de;
+  border-top: 4px solid #a18442;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(16, 62, 43, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hotline-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(16, 62, 43, 0.14);
+}
+
+.hotline-card h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  line-height: 1.3;
+  color: #14583b;
+}
+
+.hotline-card a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef4ee;
+  color: #0d422b;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hotline-card a svg {
+  flex-shrink: 0;
+}
+
+.hotline-card a:hover,
+.hotline-card a:focus-visible {
+  background: #14583b;
+  color: #fff;
+}
+
+/* Main hotline stands out */
+.hotline-card--primary {
+  background: #14583b;
+  border-color: #14583b;
+  border-top-color: #d4b45a;
+}
+
+.hotline-card--primary h3 {
+  color: #fff;
+}
+
+.hotline-card--primary a {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.hotline-card--primary a:hover,
+.hotline-card--primary a:focus-visible {
+  background: #fff;
+  color: #14583b;
+}
+
+@media (max-width: 1000px) {
+  .hotline-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .hotline-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* ---------- Featured places ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e3e7de;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(16, 62, 43, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(16, 62, 43, 0.16);
+}
+
+.card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.card:hover img {
+  transform: scale(1.06);
+}
+
+/* the zoom stays inside the image area */
+.card {
+  isolation: isolate;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+  padding: 18px 20px 22px;
+  border-top: 3px solid #a18442;
+}
+
+.card-body h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  color: #14583b;
+}
+
+.card-body p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #5a6b61;
+}
+
+@media (max-width: 1000px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .cards { grid-template-columns: 1fr; }
+}

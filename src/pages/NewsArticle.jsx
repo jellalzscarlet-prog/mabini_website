@@ -9,6 +9,7 @@ export default function NewsArticle() {
   const [article, setArticle] = useState(null);
   const [photos, setPhotos] = useState([]);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -71,14 +72,38 @@ export default function NewsArticle() {
 
   // Auto-slide every 6 seconds
   useEffect(() => {
-    if (photos.length <= 1) return;
+    if (photos.length <= 1 || lightboxOpen) return;
 
     const timer = setInterval(() => {
       setActiveSlide((current) => (current + 1) % photos.length);
     }, 6000);
 
     return () => clearInterval(timer);
-  }, [photos.length]);
+  }, [photos.length, lightboxOpen]);
+
+  // Full image viewer: Esc closes, arrow keys change photo, page scroll locked
+  useEffect(() => {
+    if (!lightboxOpen) return;
+
+    function onKeyDown(e) {
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (photos.length > 1 && e.key === "ArrowLeft") {
+        setActiveSlide((c) => (c === 0 ? photos.length - 1 : c - 1));
+      }
+      if (photos.length > 1 && e.key === "ArrowRight") {
+        setActiveSlide((c) => (c + 1) % photos.length);
+      }
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightboxOpen, photos.length]);
 
   function formatDate(date) {
     if (!date) return "Date unavailable";
@@ -138,6 +163,12 @@ export default function NewsArticle() {
                 }`}
               >
                 <img
+                  className="article-hero-blur"
+                  src={photo.image_url}
+                  alt=""
+                  aria-hidden="true"
+                />
+                <img
                   src={photo.image_url}
                   alt={`${article.title} photo ${index + 1}`}
                 />
@@ -148,35 +179,25 @@ export default function NewsArticle() {
           <div className="article-hero-placeholder" />
         )}
 
-        <div className="article-hero-shade" />
-
         <div className="article-hero-inner">
 
-          <div className="article-hero-information">
-
-            <div className="article-category">
-              <span>✦</span> NEWS & EVENTS
-            </div>
-
-            <h1>{article.title}</h1>
-
-            <div className="article-meta">
-              <span>▦</span>
-              <span>Published {formatDate(article.created_at)}</span>
-              <span className="article-meta-divider">|</span>
-              <span>Municipality of Mabini</span>
-            </div>
-
-            <p className="article-hero-description">
-              {article.description?.length > 200
-                ? `${article.description.slice(0, 200)}...`
-                : article.description}
-            </p>
-
-            <a href="#article-content" className="article-read-button">
-              Read Full Article <span>→</span>
-            </a>
-          </div>
+          {photos.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="article-hero-zoom"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="View full image"
+              />
+              <button
+                type="button"
+                className="article-expand"
+                onClick={() => setLightboxOpen(true)}
+              >
+                ⤢ View full image
+              </button>
+            </>
+          )}
 
           {photos.length > 1 && (
             <>
@@ -314,6 +335,74 @@ export default function NewsArticle() {
 
         </div>
       </section>
+
+      {/* FULL IMAGE VIEWER */}
+      {lightboxOpen && photos[activeSlide] && (
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full image view"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            className="lightbox-close"
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Close full image"
+          >
+            ×
+          </button>
+
+          {photos.length > 1 && (
+            <button
+              type="button"
+              className="lightbox-arrow lightbox-arrow-left"
+              onClick={(e) => {
+                e.stopPropagation();
+                previousSlide();
+              }}
+              aria-label="Previous photo"
+            >
+              ‹
+            </button>
+          )}
+
+          <img
+            className="lightbox-image"
+            src={photos[activeSlide].image_url}
+            alt={`${article.title} photo ${activeSlide + 1}`}
+            onClick={(e) => e.stopPropagation()}
+          />
+
+          {photos.length > 1 && (
+            <button
+              type="button"
+              className="lightbox-arrow lightbox-arrow-right"
+              onClick={(e) => {
+                e.stopPropagation();
+                nextSlide();
+              }}
+              aria-label="Next photo"
+            >
+              ›
+            </button>
+          )}
+
+          <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
+            <span>
+              {activeSlide + 1} / {photos.length}
+            </span>
+            <a
+              href={photos[activeSlide].image_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open original ↗
+            </a>
+          </div>
+        </div>
+      )}
 
     </main>
   );

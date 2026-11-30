@@ -30,7 +30,6 @@ export default function Procurement() {
       <div className="service-grid">
         {items.map(([title, desc, to], i) => (
           <Link to={to} className="service" key={title}>
-            <span>0{i + 1}</span>
             <h3>{title}</h3>
             <p>{desc}</p>
             <strong>View Details →</strong>

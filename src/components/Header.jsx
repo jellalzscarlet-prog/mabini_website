@@ -17,8 +17,29 @@ const links = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [now, setNow] = useState(() => new Date());
   const navigate = useNavigate();
   const { pathname } = useLocation();
+
+  // Live clock (Philippine time, so every visitor sees Mabini's time)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const time = now.toLocaleTimeString("en-PH", {
+    timeZone: "Asia/Manila",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  const date = now.toLocaleDateString("en-PH", {
+    timeZone: "Asia/Manila",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
   // Highlight the home-page section currently on screen
   useEffect(() => {
@@ -79,7 +100,7 @@ export default function Header() {
         <div className="mabini-header__utility-inner">
           <p>Official Website of the Municipality of Mabini · Pangasinan</p>
           <div className="mabini-header__utility-links">
-            <a href="tel:09095267803">
+            <a href="tel:09124106665">
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                 <path
                   d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
@@ -89,10 +110,10 @@ export default function Header() {
                   strokeLinejoin="round"
                 />
               </svg>
-              0909 526 7803
+              0912 410 6665
             </a>
             <a href="/#contact" onClick={(e) => goTo(e, contact)}>
-              Contact Us
+              Contact
             </a>
           </div>
         </div>
@@ -149,13 +170,10 @@ export default function Header() {
                 </li>
               ))}
             </ul>
-            <a
-              href="/#contact"
-              className="mabini-header__cta"
-              onClick={(e) => goTo(e, contact)}
-            >
-              Emergency Hotlines
-            </a>
+            <div className="mabini-header__clock" role="timer" aria-label="Current time and date in the Philippines">
+              <span className="mabini-header__time">{time}</span>
+              <span className="mabini-header__date">{date}</span>
+            </div>
           </nav>
         </div>
       </div>
