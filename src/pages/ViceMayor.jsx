@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
@@ -14,10 +15,13 @@ export default function ViceMayor() {
         .select("*")
         .eq("group_name", "Municipal Vice Mayor")
         .order("sort_order", { ascending: true })
-        .order("id", { ascending: true });
+        .order("id", { ascending: true })
+        .limit(1)
+        .maybeSingle();
 
       if (error) {
         setError(error.message);
+        setViceMayor(null);
       } else {
         setViceMayor(data);
       }
@@ -45,30 +49,43 @@ export default function ViceMayor() {
           <div className="profile-image">
             <img
               src={viceMayor.image_url || "/images/ViceMayor.jpg"}
-              alt={viceMayor.name}
+              alt={viceMayor.name || "Municipal Vice Mayor"}
             />
           </div>
 
           <div className="profile-info">
-            <p className="profile-position">MUNICIPAL GOVERNMENT OF MABINI</p>
+            <p className="profile-position">
+              MUNICIPAL GOVERNMENT OF MABINI
+            </p>
 
-            <h1>{viceMayor.name}</h1>
-            <p className="profile-position">{viceMayor.position}</p>
+            <h1>{viceMayor.name || "Name not available"}</h1>
+
+            <p className="profile-position">
+              {viceMayor.position || "Municipal Vice Mayor"}
+            </p>
 
             <h2>Biography</h2>
-            <p>{viceMayor.biography || "No biography available."}</p>
+            <p>
+              {viceMayor.biography || "No biography available."}
+            </p>
 
             <h2>Official Information</h2>
+
             <div className="profile-details">
               <p>
-                <strong>Full Name:</strong> {viceMayor.name}
+                <strong>Full Name:</strong>{" "}
+                {viceMayor.name || "—"}
               </p>
+
               <p>
-                <strong>Position:</strong> {viceMayor.position}
+                <strong>Position:</strong>{" "}
+                {viceMayor.position || "—"}
               </p>
+
               <p>
                 <strong>Municipality:</strong> Mabini, Pangasinan
               </p>
+
               <p>
                 <strong>Office:</strong>{" "}
                 {viceMayor.organizational_unit || "Office of the Vice Mayor"}
