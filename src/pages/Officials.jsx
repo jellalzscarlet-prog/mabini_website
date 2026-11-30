@@ -15,7 +15,7 @@ const groups = [
 
 export default function Officials() {
   return (
-    <section className="section">
+    <section className="section officials-page">
       <div className="section-heading">
         <p className="eyebrow green">LOCAL GOVERNMENT</p>
         <h2>Municipal Officials</h2>
@@ -26,6 +26,8 @@ export default function Officials() {
 
       <div className="cards officials-grid">
         {groups.map(([title, img, customLink]) => {
+          const isPortrait = title.includes("Mayor");
+
           const to =
             customLink ||
             `/members?group=${encodeURIComponent(title)}`;
@@ -36,20 +38,29 @@ export default function Officials() {
               className="card member-card officials-card"
               key={title}
             >
-              <div className="officials-image-wrapper">
+              <div
+                className={`officials-image-wrapper ${
+                  isPortrait
+                    ? "officials-portrait-wrapper"
+                    : "officials-logo-wrapper"
+                }`}
+              >
                 <img
                   className={
-                    title.includes("Mayor") ? "" : "logo"
+                    isPortrait
+                      ? "officials-portrait"
+                      : "officials-logo"
                   }
                   src={`/images/${img}`}
                   alt={title}
+                  loading="lazy"
                 />
               </div>
 
-              <div className="card-body">
+              <div className="card-body officials-card-body">
                 <h3>{title}</h3>
                 <p>
-                  {title.includes("Mayor")
+                  {isPortrait
                     ? "View official profile →"
                     : "View members →"}
                 </p>

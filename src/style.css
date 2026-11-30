@@ -4801,3 +4801,116 @@ section[id] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* =====================================
+   MUNICIPAL OFFICIALS PAGE
+===================================== */
+
+.officials-page {
+  width: 100%;
+}
+
+.officials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: stretch;
+}
+
+.officials-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.officials-image-wrapper {
+  width: 100%;
+  height: 250px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Mayor and Vice Mayor portraits */
+
+.officials-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Other government organization logos */
+
+.officials-logo-wrapper {
+  padding: 22px;
+}
+
+.officials-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Card text alignment */
+
+.officials-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 15px;
+}
+
+.officials-card-body h3 {
+  width: 100%;
+  margin: 0 0 10px;
+  color: #14583b;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.officials-card-body p {
+  margin: 0;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .officials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .officials-image-wrapper {
+    height: 230px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 550px) {
+  .officials-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .officials-image-wrapper {
+    height: 250px;
+  }
+
+  .officials-card-body {
+    padding: 18px 14px;
+  }
+}
