@@ -4778,3 +4778,26 @@ section[id] {
 @media (max-width: 600px) {
   .cards { grid-template-columns: 1fr; }
 }
+
+/* FEATURED PLACES DASHBOARD */
+
+.places-icon,
+.places-recent-icon {
+  background: #e5f2e9;
+  color: #14583b;
+}
+
+.dashboard-stat-card,
+.dashboard-list-card,
+.analytics-card {
+  min-width: 0;
+}
+
+.dashboard-recent-item {
+  min-width: 0;
+}
+
+.recent-item-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

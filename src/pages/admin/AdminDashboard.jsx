@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
@@ -32,10 +31,7 @@ function getPeriodRange(period) {
     end.setFullYear(start.getFullYear() + 1, 0, 1);
   }
 
-  return {
-    start: start.toISOString(),
-    end: end.toISOString(),
-  };
+  return { start: start.toISOString(), end: end.toISOString() };
 }
 
 function formatDate(date) {
@@ -48,6 +44,19 @@ function formatDate(date) {
   });
 }
 
+function getErrorMessage(error) {
+  if (!error) return "";
+
+  return [
+    error.message || "Unknown Supabase error",
+    error.code ? `Code: ${error.code}` : "",
+    error.details || "",
+    error.hint ? `Hint: ${error.hint}` : "",
+  ]
+    .filter(Boolean)
+    .join(" | ");
+}
+
 export default function AdminDashboard() {
   const navigate = useNavigate();
 
@@ -58,16 +67,20 @@ export default function AdminDashboard() {
     newsTotal: 0,
     procurementTotal: 0,
     officialsTotal: 0,
+    placesTotal: 0,
     newsPeriod: 0,
     procurementPeriod: 0,
     officialsPeriod: 0,
+    placesPeriod: 0,
   });
 
   const [latestNews, setLatestNews] = useState([]);
   const [latestProcurement, setLatestProcurement] = useState([]);
+  const [latestPlaces, setLatestPlaces] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [placesError, setPlacesError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -77,23 +90,63 @@ export default function AdminDashboard() {
     async function fetchDashboard() {
       setLoading(true);
       setError("");
+      setPlacesError("");
 
       const { start, end } = getPeriodRange(period);
 
+      async function countRecords(table, usePeriod = false) {
+        let query = supabase
+          .from(table)
+          .select("id", { count: "exact", head: true });
+
+        if (usePeriod) {
+          query = query.gte("created_at", start).lt("created_at", end);
+        }
+
+        return query;
+      }
+
       try {
-        const countRecords = async (table, usePeriod = false) => {
-          let query = supabase
-            .from(table)
-            .select("id", { count: "exact", head: true });
+        // Core dashboard: News, Procurement, Officials
+        const coreResults = await Promise.all([
+          countRecords("news"),
+          countRecords("procurement"),
+          countRecords("officials"),
+          countRecords("news", true),
+          countRecords("procurement", true),
+          countRecords("officials", true),
+          supabase
+            .from("news")
+            .select("id, title, created_at")
+            .order("created_at", { ascending: false })
+            .limit(5),
+          supabase
+            .from("procurement")
+            .select("id, title, category, created_at")
+            .order("created_at", { ascending: false })
+            .limit(5),
+        ]);
 
-          if (usePeriod) {
-            query = query
-              .gte("created_at", start)
-              .lt("created_at", end);
-          }
+        const coreNames = [
+          "News total",
+          "Procurement total",
+          "Officials total",
+          "News analytics",
+          "Procurement analytics",
+          "Officials analytics",
+          "Latest news",
+          "Latest procurement",
+        ];
 
-          return query;
-        };
+        const coreFailure = coreResults.findIndex((result) => result.error);
+
+        if (coreFailure !== -1) {
+          throw new Error(
+            `${coreNames[coreFailure]}: ${getErrorMessage(
+              coreResults[coreFailure].error,
+            )}`,
+          );
+        }
 
         const [
           newsTotal,
@@ -104,56 +157,76 @@ export default function AdminDashboard() {
           officialsPeriod,
           newsResult,
           procurementResult,
-        ] = await Promise.all([
-          countRecords("news"),
-          countRecords("procurement"),
-          countRecords("officials"),
-          countRecords("news", true),
-          countRecords("procurement", true),
-          countRecords("officials", true),
-
-          supabase
-            .from("news")
-            .select("id, title, created_at")
-            .order("created_at", { ascending: false })
-            .limit(5),
-
-          supabase
-            .from("procurement")
-            .select("id, title, category, created_at")
-            .order("created_at", { ascending: false })
-            .limit(5),
-        ]);
-
-        const results = [
-          newsTotal,
-          procurementTotal,
-          officialsTotal,
-          newsPeriod,
-          procurementPeriod,
-          officialsPeriod,
-          newsResult,
-          procurementResult,
-        ];
-
-        const failedResult = results.find((result) => result.error);
-
-        if (failedResult) throw failedResult.error;
+        ] = coreResults;
 
         if (!active) return;
 
-        setStatistics({
+        setStatistics((previous) => ({
+          ...previous,
           newsTotal: newsTotal.count || 0,
           procurementTotal: procurementTotal.count || 0,
           officialsTotal: officialsTotal.count || 0,
           newsPeriod: newsPeriod.count || 0,
           procurementPeriod: procurementPeriod.count || 0,
           officialsPeriod: officialsPeriod.count || 0,
-        });
+        }));
 
         setLatestNews(newsResult.data || []);
         setLatestProcurement(procurementResult.data || []);
+
+        // Places are independent so their errors do not break the dashboard.
+        const placeResults = await Promise.all([
+          countRecords("places"),
+          countRecords("places", true),
+          supabase
+            .from("places")
+            .select("id, title, location, created_at")
+            .order("created_at", { ascending: false })
+            .limit(5),
+        ]);
+        console.log("PLACES QUERY RESULTS:", placeResults);
+
+        const placeNames = [
+          "Places total",
+          "Places analytics",
+          "Latest places",
+        ];
+
+        const placeFailure = placeResults.findIndex((result) => result.error);
+
+        if (placeFailure !== -1) {
+          const message = `${placeNames[placeFailure]}: ${getErrorMessage(
+            placeResults[placeFailure].error,
+          )}`;
+
+          console.error(
+            "Places Supabase Error:",
+            placeResults[placeFailure].error,
+          );
+
+          if (active) {
+            setPlacesError(message);
+            setStatistics((previous) => ({
+              ...previous,
+              placesTotal: 0,
+              placesPeriod: 0,
+            }));
+            setLatestPlaces([]);
+          }
+        } else if (active) {
+          const [placesTotal, placesPeriod, placesResult] = placeResults;
+
+          setStatistics((previous) => ({
+            ...previous,
+            placesTotal: placesTotal.count || 0,
+            placesPeriod: placesPeriod.count || 0,
+          }));
+
+          setLatestPlaces(placesResult.data || []);
+        }
       } catch (err) {
+        console.error("Dashboard Error:", err);
+
         if (active) {
           setError(err.message || "Unable to load dashboard information.");
         }
@@ -187,26 +260,11 @@ export default function AdminDashboard() {
     periods.find((item) => item.value === period)?.label || "Today";
 
   const navigation = [
-    {
-      label: "Dashboard",
-      path: "/admin/dashboard",
-      icon: "▦",
-    },
-    {
-      label: "News & Events",
-      path: "/admin/news",
-      icon: "▤",
-    },
-    {
-      label: "Municipal Officials",
-      path: "/admin/officials",
-      icon: "♙",
-    },
-    {
-      label: "Procurement & Bids",
-      path: "/admin/procurement",
-      icon: "▣",
-    },
+    { label: "Dashboard", path: "/admin/dashboard", icon: "▦" },
+    { label: "News & Events", path: "/admin/news", icon: "▤" },
+    { label: "Featured Places", path: "/admin/places", icon: "⌖" },
+    { label: "Municipal Officials", path: "/admin/officials", icon: "♙" },
+    { label: "Procurement & Bids", path: "/admin/procurement", icon: "▣" },
   ];
 
   return (
@@ -230,7 +288,6 @@ export default function AdminDashboard() {
             <h2>Mabini CMS</h2>
             <p>Administration</p>
           </div>
-
           <button
             type="button"
             className="cms-sidebar-close"
@@ -298,8 +355,8 @@ export default function AdminDashboard() {
           </div>
 
           <button
-            type="button"
             className="dashboard-refresh"
+            type="button"
             onClick={() => setRefreshKey((value) => value + 1)}
             disabled={loading}
           >
@@ -313,8 +370,8 @@ export default function AdminDashboard() {
               <p className="dashboard-eyebrow">ADMINISTRATION PANEL</p>
               <h2>Welcome, Administrator!</h2>
               <p>
-                Monitor your website content and manage municipal
-                information from one place.
+                Monitor your website content and manage municipal information
+                from one place.
               </p>
             </div>
           </div>
@@ -325,7 +382,12 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {/* OVERALL STATISTICS */}
+          {placesError && (
+            <div className="dashboard-error">
+              <strong>Featured Places Error:</strong> {placesError}
+            </div>
+          )}
+
           <section className="dashboard-section">
             <div className="dashboard-section-heading">
               <div>
@@ -335,48 +397,54 @@ export default function AdminDashboard() {
             </div>
 
             <div className="dashboard-stats-grid">
-              <div className="dashboard-stat-card">
-                <div className="stat-icon news-icon">N</div>
-                <div>
-                  <p>Total News & Events</p>
-                  <h3>{loading ? "..." : statistics.newsTotal}</h3>
+              {[
+                [
+                  "N",
+                  "Total News & Events",
+                  statistics.newsTotal,
+                  "/admin/news",
+                  "news-icon",
+                ],
+                [
+                  "P",
+                  "Total Procurement & Bids",
+                  statistics.procurementTotal,
+                  "/admin/procurement",
+                  "procurement-icon",
+                ],
+                [
+                  "O",
+                  "Total Municipal Officials",
+                  statistics.officialsTotal,
+                  "/admin/officials",
+                  "officials-icon",
+                ],
+                [
+                  "⌖",
+                  "Total Featured Places",
+                  statistics.placesTotal,
+                  "/admin/places",
+                  "places-icon",
+                ],
+              ].map(([icon, label, total, path, style]) => (
+                <div className="dashboard-stat-card" key={label}>
+                  <div className={`stat-icon ${style}`}>{icon}</div>
+                  <div>
+                    <p>{label}</p>
+                    <h3>{loading ? "..." : total}</h3>
+                  </div>
+                  <NavLink to={path}>Manage →</NavLink>
                 </div>
-                <NavLink to="/admin/news">Manage →</NavLink>
-              </div>
-
-              <div className="dashboard-stat-card">
-                <div className="stat-icon procurement-icon">P</div>
-                <div>
-                  <p>Total Procurement & Bids</p>
-                  <h3>
-                    {loading ? "..." : statistics.procurementTotal}
-                  </h3>
-                </div>
-                <NavLink to="/admin/procurement">Manage →</NavLink>
-              </div>
-
-              <div className="dashboard-stat-card">
-                <div className="stat-icon officials-icon">O</div>
-                <div>
-                  <p>Total Municipal Officials</p>
-                  <h3>
-                    {loading ? "..." : statistics.officialsTotal}
-                  </h3>
-                </div>
-                <NavLink to="/admin/officials">Manage →</NavLink>
-              </div>
+              ))}
             </div>
           </section>
 
-          {/* ANALYTICS */}
           <section className="dashboard-section">
             <div className="dashboard-section-heading analytics-heading">
               <div>
                 <p className="dashboard-eyebrow">CONTENT ACTIVITY</p>
                 <h2>Analytics Overview</h2>
-                <p>
-                  Track how many records were added during a period.
-                </p>
+                <p>Track how many records were added during a period.</p>
               </div>
 
               <div className="analytics-periods">
@@ -398,36 +466,26 @@ export default function AdminDashboard() {
             </div>
 
             <div className="analytics-grid">
-              <div className="analytics-card">
-                <p>News & Events</p>
-                <h3>{loading ? "..." : statistics.newsPeriod}</h3>
-                <span>New records</span>
-              </div>
-
-              <div className="analytics-card">
-                <p>Procurement & Bids</p>
-                <h3>
-                  {loading ? "..." : statistics.procurementPeriod}
-                </h3>
-                <span>New records</span>
-              </div>
-
-              <div className="analytics-card">
-                <p>Municipal Officials</p>
-                <h3>
-                  {loading ? "..." : statistics.officialsPeriod}
-                </h3>
-                <span>New records</span>
-              </div>
+              {[
+                ["News & Events", statistics.newsPeriod],
+                ["Procurement & Bids", statistics.procurementPeriod],
+                ["Municipal Officials", statistics.officialsPeriod],
+                ["Featured Places", statistics.placesPeriod],
+              ].map(([label, total]) => (
+                <div className="analytics-card" key={label}>
+                  <p>{label}</p>
+                  <h3>{loading ? "..." : total}</h3>
+                  <span>New records</span>
+                </div>
+              ))}
             </div>
 
             <p className="analytics-note">
-              Statistics are based on records' created_at dates.
-              They do not represent website visitors or page views.
+              Statistics are based on records' created_at dates. They do not
+              represent website visitors or page views.
             </p>
           </section>
 
-          {/* LATEST CONTENT */}
           <section className="dashboard-section">
             <div className="dashboard-section-heading">
               <div>
@@ -437,79 +495,74 @@ export default function AdminDashboard() {
             </div>
 
             <div className="dashboard-latest-grid">
-              <div className="dashboard-list-card">
-                <div className="dashboard-list-heading">
-                  <div>
-                    <h3>Latest News & Events</h3>
-                    <p>Recently added announcements and events</p>
+              {[
+                {
+                  title: "Latest News & Events",
+                  description: "Recently added announcements and events",
+                  path: "/admin/news",
+                  data: latestNews,
+                  empty: "No news and events available yet.",
+                  loading: "Loading news...",
+                  icon: "N",
+                  render: (item) => item.title || "Untitled News",
+                  date: (item) => formatDate(item.created_at),
+                },
+                {
+                  title: "Latest Procurement & Bids",
+                  description: "Recently added procurement records",
+                  path: "/admin/procurement",
+                  data: latestProcurement,
+                  empty: "No procurement records available yet.",
+                  loading: "Loading procurement...",
+                  icon: "P",
+                  render: (item) => item.title || "Untitled Procurement",
+                  date: (item) =>
+                    `${item.category || "Procurement"} · ${formatDate(item.created_at)}`,
+                },
+                {
+                  title: "Latest Featured Places",
+                  description: "Recently added tourist destinations",
+                  path: "/admin/places",
+                  data: latestPlaces,
+                  empty: "No featured places available yet.",
+                  loading: "Loading featured places...",
+                  icon: "⌖",
+                  render: (item) => item.title || "Untitled Place",
+                  date: (item) =>
+                    `${item.location || "Location not specified"} · ${formatDate(item.created_at)}`,
+                },
+              ].map((section) => (
+                <div className="dashboard-list-card" key={section.title}>
+                  <div className="dashboard-list-heading">
+                    <div>
+                      <h3>{section.title}</h3>
+                      <p>{section.description}</p>
+                    </div>
+                    <NavLink to={section.path}>View All →</NavLink>
                   </div>
-                  <NavLink to="/admin/news">View All →</NavLink>
+
+                  {loading ? (
+                    <p className="dashboard-empty">{section.loading}</p>
+                  ) : section.data.length === 0 ? (
+                    <p className="dashboard-empty">{section.empty}</p>
+                  ) : (
+                    <div className="dashboard-recent-list">
+                      {section.data.map((item) => (
+                        <div className="dashboard-recent-item" key={item.id}>
+                          <div className="recent-item-icon">{section.icon}</div>
+                          <div className="recent-item-info">
+                            <h4>{section.render(item)}</h4>
+                            <p>{section.date(item)}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-
-                {loading ? (
-                  <p className="dashboard-empty">Loading news...</p>
-                ) : latestNews.length === 0 ? (
-                  <p className="dashboard-empty">
-                    No news and events available yet.
-                  </p>
-                ) : (
-                  <div className="dashboard-recent-list">
-                    {latestNews.map((item) => (
-                      <div className="dashboard-recent-item" key={item.id}>
-                        <div className="recent-item-icon">N</div>
-                        <div className="recent-item-info">
-                          <h4>{item.title || "Untitled News"}</h4>
-                          <p>{formatDate(item.created_at)}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="dashboard-list-card">
-                <div className="dashboard-list-heading">
-                  <div>
-                    <h3>Latest Procurement & Bids</h3>
-                    <p>Recently added procurement records</p>
-                  </div>
-                  <NavLink to="/admin/procurement">View All →</NavLink>
-                </div>
-
-                {loading ? (
-                  <p className="dashboard-empty">
-                    Loading procurement...
-                  </p>
-                ) : latestProcurement.length === 0 ? (
-                  <p className="dashboard-empty">
-                    No procurement records available yet.
-                  </p>
-                ) : (
-                  <div className="dashboard-recent-list">
-                    {latestProcurement.map((item) => (
-                      <div
-                        className="dashboard-recent-item"
-                        key={item.id}
-                      >
-                        <div className="recent-item-icon procurement-recent-icon">
-                          P
-                        </div>
-                        <div className="recent-item-info">
-                          <h4>{item.title || "Untitled Procurement"}</h4>
-                          <p>
-                            {item.category || "Procurement"} ·{" "}
-                            {formatDate(item.created_at)}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              ))}
             </div>
           </section>
 
-          {/* QUICK ACCESS */}
           <section className="dashboard-section">
             <div className="dashboard-section-heading">
               <div>
@@ -520,31 +573,44 @@ export default function AdminDashboard() {
             </div>
 
             <div className="admin-grid">
-              <NavLink to="/admin/news" className="admin-card">
-                <h3>News & Events</h3>
-                <p>Publish announcements, events, and photo galleries.</p>
-                <span>Manage News →</span>
-              </NavLink>
-
-              <NavLink to="/admin/officials" className="admin-card">
-                <h3>Municipal Officials</h3>
-                <p>Update profiles, positions, and member records.</p>
-                <span>Manage Officials →</span>
-              </NavLink>
-
-              <NavLink to="/admin/procurement" className="admin-card">
-                <h3>Procurement & Bids</h3>
-                <p>Manage procurement plans, awards, and bid records.</p>
-                <span>Manage Procurement →</span>
-              </NavLink>
+              {[
+                [
+                  "News & Events",
+                  "Publish announcements, events, and photo galleries.",
+                  "/admin/news",
+                  "Manage News",
+                ],
+                [
+                  "Featured Places",
+                  "Manage tourist destinations, photos, locations, and activities.",
+                  "/admin/places",
+                  "Manage Places",
+                ],
+                [
+                  "Municipal Officials",
+                  "Update profiles, positions, and member records.",
+                  "/admin/officials",
+                  "Manage Officials",
+                ],
+                [
+                  "Procurement & Bids",
+                  "Manage procurement plans, awards, and bid records.",
+                  "/admin/procurement",
+                  "Manage Procurement",
+                ],
+              ].map(([title, description, path, action]) => (
+                <NavLink to={path} className="admin-card" key={path}>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <span>{action} →</span>
+                </NavLink>
+              ))}
             </div>
           </section>
         </main>
 
         <footer className="admin-dashboard-footer">
-          <p>
-            Municipality of Mabini, Pangasinan | Mabini CMS
-          </p>
+          <p>Municipality of Mabini, Pangasinan | Mabini CMS</p>
           <p>Administrative Management System</p>
         </footer>
       </div>

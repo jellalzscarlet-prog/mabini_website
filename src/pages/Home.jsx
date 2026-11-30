@@ -1,37 +1,8 @@
-import NewsCarousel from "../components/NewsCarousel.jsx";
 
-const places = [
-  [
-    "Balincaguin River",
-    "A scenic view of the river and bridge in Mabini.",
-    "balincaguin-river.jpg",
-  ],
-  [
-    "Sawang Falls",
-    "A beautiful waterfall in the municipality.",
-    "sawang falls.jpg",
-  ],
-  [
-    "Mt. Matwiltwil",
-    "A scenic mountain view in the municipality.",
-    "mt matwiltwil.png",
-  ],
-  [
-    "Tagalog River Rock Formation",
-    "A unique geological formation along the river.",
-    "tagalog river.png",
-  ],
-  [
-    "Cacupangan Cave System",
-    "A network of caves in the municipality.",
-    "cacupangan.jpg",
-  ],
-  [
-    "Sto. Rosario Cave",
-    "A beautiful cave in the municipality.",
-    "storosario.jpg",
-  ],
-];
+import { useEffect, useState } from "react";
+import NewsCarousel from "../components/NewsCarousel.jsx";
+import PlaceModal from "../components/PlaceModal.jsx";
+import { supabase } from "../lib/supabaseClient";
 
 const services = [
   [
@@ -62,6 +33,41 @@ const hotlines = [
 ];
 
 export default function Home() {
+  const [places, setPlaces] = useState([]);
+  const [placesLoading, setPlacesLoading] = useState(true);
+  const [placesError, setPlacesError] = useState("");
+  const [selectedPlace, setSelectedPlace] = useState(null);
+
+  useEffect(() => {
+    fetchPlaces();
+  }, []);
+
+  async function fetchPlaces() {
+    setPlacesLoading(true);
+    setPlacesError("");
+
+    const { data, error } = await supabase
+      .from("places")
+      .select("*")
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      console.error("Error fetching featured places:", error.message);
+      setPlacesError("Unable to load featured places. Please try again later.");
+      setPlaces([]);
+    } else {
+      setPlaces(
+        (data || []).map((item) => ({
+          ...item,
+          img: item.image_url,
+          bestTime: item.best_time,
+        }))
+      );
+    }
+
+    setPlacesLoading(false);
+  }
+
   return (
     <main>
       {/* OFFICIAL GOVERNMENT-STYLE HERO */}
@@ -126,6 +132,7 @@ export default function Home() {
         <div className="about-copy">
           <p className="eyebrow green">GET TO KNOW OUR TOWN</p>
           <h2>About Mabini</h2>
+
           <p>
             Once known as “Balincaguing” or “Home of Bats”, Mabini was
             originally a part of Zambales, existing as a town as early as 1800
@@ -146,25 +153,72 @@ export default function Home() {
         <NewsCarousel />
       </section>
 
-      {/* FEATURED PLACES */}
+      {/* FEATURED PLACES - SUPABASE */}
       <section id="places" className="section pale">
         <div className="section-heading">
           <p className="eyebrow green">EXPLORE THE COMMUNITY</p>
           <h2>Featured Places</h2>
         </div>
 
-        <div className="cards">
-          {places.map(([title, desc, img]) => (
-            <article className="card" key={title}>
-              <img src={`/images/${img}`} alt={title} />
-              <div className="card-body">
-                <h3>{title}</h3>
-                <p>{desc}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        {placesLoading ? (
+          <p className="centered">Loading featured places...</p>
+        ) : placesError ? (
+          <div className="centered">
+            <p>{placesError}</p>
+
+            <button type="button" onClick={fetchPlaces}>
+              Try Again
+            </button>
+          </div>
+        ) : places.length === 0 ? (
+          <p className="centered">
+            No featured places available at the moment.
+          </p>
+        ) : (
+          <div className="cards">
+            {places.map((place) => (
+              <article
+                className="card"
+                key={place.id}
+                onClick={() => setSelectedPlace(place)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedPlace(place);
+                  }
+                }}
+              >
+                {place.image_url ? (
+                  <img
+                    src={place.image_url}
+                    alt={place.title}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="place-no-image">
+                    No Image Available
+                  </div>
+                )}
+
+                <div className="card-body">
+                  <h3>{place.title}</h3>
+                  <p>{place.description || "Discover this destination in Mabini."}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
+
+      {/* PLACE DETAILS MODAL */}
+      {selectedPlace && (
+        <PlaceModal
+          place={selectedPlace}
+          onClose={() => setSelectedPlace(null)}
+        />
+      )}
 
       {/* MUNICIPAL SERVICES */}
       <section id="services" className="section">
@@ -194,6 +248,7 @@ export default function Home() {
         <div className="section-heading">
           <p className="eyebrow green">LOCAL GOVERNMENT UNIT OF MABINI</p>
           <h2>Emergency Hotline Numbers</h2>
+
           <p>
             For emergencies and immediate assistance, contact the following
             offices.
@@ -203,10 +258,13 @@ export default function Home() {
         <div className="hotline-grid">
           {hotlines.map(([title, ...nums], i) => (
             <div
-              className={`hotline-card${i === 0 ? " hotline-card--primary" : ""}`}
+              className={`hotline-card${
+                i === 0 ? " hotline-card--primary" : ""
+              }`}
               key={title}
             >
               <h3>{title}</h3>
+
               {nums.map((num) => (
                 <a key={num} href={`tel:${num.replaceAll(" ", "")}`}>
                   <svg
@@ -223,6 +281,7 @@ export default function Home() {
                       strokeLinejoin="round"
                     />
                   </svg>
+
                   {num}
                 </a>
               ))}

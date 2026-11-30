@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
@@ -20,6 +19,7 @@ import AdminGuard from "./pages/admin/AdminGuard.jsx";
 import ManageNews from "./pages/admin/ManageNews.jsx";
 import ManageOfficials from "./pages/admin/ManageOfficials.jsx";
 import ManageProcurement from "./pages/admin/ManageProcurement.jsx";
+import ManagePlaces from "./pages/admin/ManagePlaces.jsx";
 
 export default function App() {
   const location = useLocation();
@@ -72,12 +72,7 @@ export default function App() {
 
           <Route
             path="/procurement/bids"
-            element={
-              <ProcurementList
-                category="Bids"
-                title="Bids"
-              />
-            }
+            element={<ProcurementList category="Bids" title="Bids" />}
           />
 
           {/* CMS Login */}
@@ -101,7 +96,9 @@ export default function App() {
                 <ManageNews />
               </AdminGuard>
             }
+            
           />
+          <Route path="/admin/places" element={<ManagePlaces />} />
 
           <Route
             path="/admin/officials"
@@ -117,6 +114,15 @@ export default function App() {
             element={
               <AdminGuard>
                 <ManageProcurement />
+              </AdminGuard>
+            }
+          />
+
+          <Route
+            path="/admin/places"
+            element={
+              <AdminGuard>
+                <ManagePlaces />
               </AdminGuard>
             }
           />
