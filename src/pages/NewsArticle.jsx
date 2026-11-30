@@ -8,10 +8,13 @@ export default function NewsArticle() {
 
   const [article, setArticle] = useState(null);
   const [photos, setPhotos] = useState([]);
+  const [activeSlide, setActiveSlide] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+
     async function fetchArticle() {
       setLoading(true);
       setError("");
@@ -22,14 +25,10 @@ export default function NewsArticle() {
         .eq("id", id)
         .maybeSingle();
 
-      if (newsError) {
-        setError(newsError.message);
-        setLoading(false);
-        return;
-      }
+      if (!active) return;
 
-      if (!newsData) {
-        setError("This news article could not be found.");
+      if (newsError || !newsData) {
+        setError(newsError?.message || "This article could not be found.");
         setLoading(false);
         return;
       }
@@ -40,21 +39,49 @@ export default function NewsArticle() {
         .eq("news_id", id)
         .order("created_at", { ascending: true });
 
+      if (!active) return;
+
       if (imageError) {
         setError(imageError.message);
-      } else {
-        setArticle(newsData);
-        setPhotos(imageData || []);
+        setLoading(false);
+        return;
       }
 
+      const allPhotos = [
+        ...(newsData.image_url
+          ? [{ id: "cover", image_url: newsData.image_url }]
+          : []),
+        ...(imageData || []).filter(
+          (photo) => photo.image_url !== newsData.image_url
+        ),
+      ];
+
+      setArticle(newsData);
+      setPhotos(allPhotos);
+      setActiveSlide(0);
       setLoading(false);
     }
 
     fetchArticle();
+
+    return () => {
+      active = false;
+    };
   }, [id]);
 
+  // Auto-slide every 6 seconds
+  useEffect(() => {
+    if (photos.length <= 1) return;
+
+    const timer = setInterval(() => {
+      setActiveSlide((current) => (current + 1) % photos.length);
+    }, 6000);
+
+    return () => clearInterval(timer);
+  }, [photos.length]);
+
   function formatDate(date) {
-    if (!date) return "";
+    if (!date) return "Date unavailable";
 
     return new Date(date).toLocaleDateString("en-PH", {
       year: "numeric",
@@ -63,10 +90,20 @@ export default function NewsArticle() {
     });
   }
 
+  function previousSlide() {
+    setActiveSlide((current) =>
+      current === 0 ? photos.length - 1 : current - 1
+    );
+  }
+
+  function nextSlide() {
+    setActiveSlide((current) => (current + 1) % photos.length);
+  }
+
   if (loading) {
     return (
       <main className="news-article-page">
-        <p>Loading article...</p>
+        <div className="news-loading">Loading article...</div>
       </main>
     );
   }
@@ -74,73 +111,214 @@ export default function NewsArticle() {
   if (error || !article) {
     return (
       <main className="news-article-page">
-        <h2>Article unavailable</h2>
-        <p>{error || "This article could not be found."}</p>
-        <Link to="/#news" className="back-button">
-          Back to News & Events
-        </Link>
+        <div className="news-error">
+          <h2>Article unavailable</h2>
+          <p>{error || "This article could not be found."}</p>
+          <Link to="/#news" className="news-back-link">
+            ← Back to News & Events
+          </Link>
+        </div>
       </main>
     );
   }
 
   return (
     <main className="news-article-page">
-      <Link to="/#news" className="back-button">
-        ← Back to News & Events
-      </Link>
 
-      <article className="news-article">
-        <p className="eyebrow green">MUNICIPALITY OF MABINI</p>
+      {/* HERO SECTION */}
+      <section className="article-hero">
 
-        <h1>{article.title}</h1>
-
-        <p className="news-article-date">
-          Published {formatDate(article.created_at)}
-        </p>
-
-        {article.image_url && (
-          <img
-            src={article.image_url}
-            alt={article.title}
-            className="news-article-cover"
-          />
+        {photos.length > 0 ? (
+          <div className="article-hero-slides">
+            {photos.map((photo, index) => (
+              <div
+                key={photo.id}
+                className={`article-hero-slide ${
+                  index === activeSlide ? "active" : ""
+                }`}
+              >
+                <img
+                  src={photo.image_url}
+                  alt={`${article.title} photo ${index + 1}`}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="article-hero-placeholder" />
         )}
 
-        <div className="news-article-description">
-          {article.description
-            ?.split(/\n+/)
-            .filter((paragraph) => paragraph.trim())
-            .map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+        <div className="article-hero-shade" />
+
+        <div className="article-hero-inner">
+
+          <Link to="/#news" className="article-back-link">
+            <span>←</span> Back to News & Events
+          </Link>
+
+          <div className="article-hero-information">
+
+            <div className="article-category">
+              <span>✦</span> NEWS & EVENTS
+            </div>
+
+            <h1>{article.title}</h1>
+
+            <div className="article-meta">
+              <span>▦</span>
+              <span>Published {formatDate(article.created_at)}</span>
+              <span className="article-meta-divider">|</span>
+              <span>Municipality of Mabini</span>
+            </div>
+
+            <p className="article-hero-description">
+              {article.description?.length > 200
+                ? `${article.description.slice(0, 200)}...`
+                : article.description}
+            </p>
+
+            <a href="#article-content" className="article-read-button">
+              Read Full Article <span>→</span>
+            </a>
+          </div>
+
+          {photos.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="article-arrow article-arrow-left"
+                onClick={previousSlide}
+                aria-label="Previous photo"
+              >
+                ‹
+              </button>
+
+              <button
+                type="button"
+                className="article-arrow article-arrow-right"
+                onClick={nextSlide}
+                aria-label="Next photo"
+              >
+                ›
+              </button>
+
+              <div className="article-slide-indicators">
+                {photos.map((photo, index) => (
+                  <button
+                    type="button"
+                    key={photo.id}
+                    className={index === activeSlide ? "active" : ""}
+                    onClick={() => setActiveSlide(index)}
+                    aria-label={`View photo ${index + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
-        {photos.length > 0 && (
-          <section className="news-article-gallery">
-            <h2>Event Photo Gallery</h2>
+        <div className="article-hero-gold-line" />
+      </section>
 
-            <div className="news-gallery-grid">
-              {photos.map((photo) => (
-                <a
-                  href={photo.image_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  key={photo.id}
-                >
-                  <img
-                    src={photo.image_url}
-                    alt={`${article.title} event photo`}
-                  />
-                </a>
-              ))}
+      {/* PHOTO THUMBNAILS */}
+      {photos.length > 1 && (
+        <section className="article-thumbnails">
+          <div className="article-thumbnails-inner">
+            {photos.map((photo, index) => (
+              <button
+                type="button"
+                key={photo.id}
+                className={`article-thumbnail ${
+                  index === activeSlide ? "selected" : ""
+                }`}
+                onClick={() => setActiveSlide(index)}
+                aria-label={`Select photo ${index + 1}`}
+              >
+                <img
+                  src={photo.image_url}
+                  alt={`Article thumbnail ${index + 1}`}
+                />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ARTICLE CONTENT */}
+      <section className="article-content-section" id="article-content">
+
+        <div className="article-breadcrumb">
+          <Link to="/">Home</Link>
+          <span>›</span>
+          <Link to="/#news">News & Events</Link>
+          <span>›</span>
+          <span>{article.title}</span>
+        </div>
+
+        <div className="article-content-layout">
+
+          <article className="article-main-content">
+            <div className="article-section-label">
+              MUNICIPALITY OF MABINI, PANGASINAN
             </div>
-          </section>
-        )}
-      </article>
 
-      <Link to="/#news" className="back-button">
-        ← Back to News & Events
-      </Link>
+            <h2>{article.title}</h2>
+
+            <div className="article-content-date">
+              Published on {formatDate(article.created_at)}
+            </div>
+
+            <div className="article-body">
+              {article.description
+                ?.split(/\n+/)
+                .filter((paragraph) => paragraph.trim())
+                .map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+            </div>
+
+            <div className="article-content-bottom">
+              <Link to="/#news" className="article-bottom-back">
+                ← Back to News & Events
+              </Link>
+            </div>
+          </article>
+
+          <aside className="article-information-card">
+            <div className="article-information-heading">
+              <span>▦</span>
+              <h3>Article Details</h3>
+            </div>
+
+            <div className="article-information-item">
+              <span className="article-info-icon">📅</span>
+              <div>
+                <strong>Publication Date</strong>
+                <p>{formatDate(article.created_at)}</p>
+              </div>
+            </div>
+
+            <div className="article-information-item">
+              <span className="article-info-icon">🏛️</span>
+              <div>
+                <strong>Organization</strong>
+                <p>Municipality of Mabini</p>
+              </div>
+            </div>
+
+            <div className="article-information-note">
+              Official news and announcements from the Municipality of
+              Mabini, Pangasinan.
+            </div>
+
+            <Link to="/#news" className="article-more-news">
+              View More News <span>→</span>
+            </Link>
+          </aside>
+
+        </div>
+      </section>
+
     </main>
   );
 }
