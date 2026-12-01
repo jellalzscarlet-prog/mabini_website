@@ -1,25 +1,33 @@
+
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import "./HeroVideo.css";
 
 const FALLBACK_IMAGE = "/images/welcome-mabini.jpg";
 
-// Hero background. Shows the still image, and plays the video on top of it
-// when an admin has uploaded one and switched it on in Admin > Hero Video.
 export default function HeroVideo() {
   const [settings, setSettings] = useState(null);
+  const [videoError, setVideoError] = useState(false);
 
   useEffect(() => {
     let active = true;
 
     async function load() {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("hero_settings")
         .select("video_url, poster_url, video_enabled")
         .eq("id", 1)
         .maybeSingle();
 
-      if (active) setSettings(data);
+      if (error) {
+        console.error("Hero video settings error:", error);
+        return;
+      }
+
+      if (active) {
+        console.log("Hero video settings:", data);
+        setSettings(data);
+      }
     }
 
     load();
@@ -30,11 +38,19 @@ export default function HeroVideo() {
   }, []);
 
   const poster = settings?.poster_url || FALLBACK_IMAGE;
-  const showVideo = Boolean(settings?.video_enabled && settings?.video_url);
+
+  const showVideo =
+    settings?.video_enabled === true &&
+    Boolean(settings?.video_url) &&
+    !videoError;
 
   return (
     <div className="mabini-official-hero__background">
-      <img src={poster} alt="Welcome to Mabini, Pangasinan" />
+      <img
+        className="mabini-official-hero__poster"
+        src={poster}
+        alt="Welcome to Mabini, Pangasinan"
+      />
 
       {showVideo && (
         <video
@@ -46,8 +62,15 @@ export default function HeroVideo() {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           aria-hidden="true"
+          onError={(event) => {
+            console.error(
+              "Hero video playback error:",
+              event.currentTarget.error
+            );
+            setVideoError(true);
+          }}
         />
       )}
     </div>
