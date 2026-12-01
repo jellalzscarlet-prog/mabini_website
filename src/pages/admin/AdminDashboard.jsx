@@ -265,6 +265,7 @@ export default function AdminDashboard() {
     { label: "Featured Places", path: "/admin/places", icon: "⌖" },
     { label: "Municipal Officials", path: "/admin/officials", icon: "♙" },
     { label: "Procurement & Bids", path: "/admin/procurement", icon: "▣" },
+    { label: "Hero Video", path: "/admin/hero", icon: "▶" },
   ];
 
   return (
@@ -594,9 +595,15 @@ export default function AdminDashboard() {
                 ],
                 [
                   "Procurement & Bids",
-                  "Manage procurement plans, awards, and bid records.",
+                  "Manage bid openings, notices of award, and notices to proceed.",
                   "/admin/procurement",
                   "Manage Procurement",
+                ],
+                [
+                  "Hero Video",
+                  "Change the homepage hero video and still image.",
+                  "/admin/hero",
+                  "Manage Hero Video",
                 ],
               ].map(([title, description, path, action]) => (
                 <NavLink to={path} className="admin-card" key={path}>

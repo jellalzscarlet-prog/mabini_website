@@ -1,5 +1,6 @@
+
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
@@ -10,7 +11,6 @@ import ViceMayor from "./pages/ViceMayor.jsx";
 import Officials from "./pages/Officials.jsx";
 import Members from "./pages/Members.jsx";
 import Procurement from "./pages/Procurement.jsx";
-import ProcurementList from "./pages/ProcurementList.jsx";
 import NewsArticle from "./pages/NewsArticle.jsx";
 
 import AdminLogin from "./pages/admin/AdminLogin.jsx";
@@ -20,6 +20,7 @@ import ManageNews from "./pages/admin/ManageNews.jsx";
 import ManageOfficials from "./pages/admin/ManageOfficials.jsx";
 import ManageProcurement from "./pages/admin/ManageProcurement.jsx";
 import ManagePlaces from "./pages/admin/ManagePlaces.jsx";
+import ManageHero from "./pages/admin/ManageHero.jsx";
 
 export default function App() {
   const location = useLocation();
@@ -60,19 +61,10 @@ export default function App() {
           <Route path="/members" element={<Members />} />
           <Route path="/procurement" element={<Procurement />} />
 
+          {/* Old Procurement Plan / Bids links now go to the main page */}
           <Route
-            path="/procurement/plan"
-            element={
-              <ProcurementList
-                category="Procurement Plan"
-                title="Procurement Plan"
-              />
-            }
-          />
-
-          <Route
-            path="/procurement/bids"
-            element={<ProcurementList category="Bids" title="Bids" />}
+            path="/procurement/*"
+            element={<Navigate to="/procurement" replace />}
           />
 
           {/* CMS Login */}
@@ -96,9 +88,7 @@ export default function App() {
                 <ManageNews />
               </AdminGuard>
             }
-            
           />
-          <Route path="/admin/places" element={<ManagePlaces />} />
 
           <Route
             path="/admin/officials"
@@ -123,6 +113,15 @@ export default function App() {
             element={
               <AdminGuard>
                 <ManagePlaces />
+              </AdminGuard>
+            }
+          />
+
+          <Route
+            path="/admin/hero"
+            element={
+              <AdminGuard>
+                <ManageHero />
               </AdminGuard>
             }
           />

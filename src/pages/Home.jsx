@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import NewsCarousel from "../components/NewsCarousel.jsx";
 import PlaceModal from "../components/PlaceModal.jsx";
+import HeroVideo from "../components/HeroVideo.jsx";
 import { supabase } from "../lib/supabaseClient";
 
 const services = [
@@ -17,19 +17,17 @@ const services = [
 ];
 
 const hotlines = [
-  ["Mabini Hotline", "0912 410 6665"],
-  ["Ambulance", "0912 410 6665", "0921 732 8097"],
-  ["Mabini PNP", "0998 967 2979"],
-  ["MDRRMC", "0921 732 8097"],
-  ["MSWD", "0912 146 5860", "0949 862 4751"],
-  ["BFP", "0919 330 4090", "0915 934 8152"],
-  ["PANELCO 1", "0910 907 3878"],
-  [
-    "Philippine Red Cross - ERU",
-    "0918 937 6917",
-    "0917 779 8402",
-    "0998 546 5748",
-  ],
+  {
+    title: "MDRRMO",
+    phones: [
+      ["0939 247 0261", "Smart"],
+      ["0927 510 1734", "Globe"],
+    ],
+    email: "mabinimdrrmo20@gmail.com",
+  },
+  { title: "LGU Info", phones: [["0961 197 0149"]] },
+  { title: "Mabini BFP", phones: [["0917 189 2611"]] },
+  { title: "Mabini Police Station", phones: [["0998 598 5102"]] },
 ];
 
 // Supports Supabase URLs and older local image filenames.
@@ -78,9 +76,7 @@ export default function Home() {
     } catch (error) {
       console.error("Error fetching featured places:", error);
 
-      setPlacesError(
-        "Unable to load featured places. Please try again later."
-      );
+      setPlacesError("Unable to load featured places. Please try again later.");
 
       setPlaces([]);
     } finally {
@@ -96,13 +92,8 @@ export default function Home() {
     <main>
       {/* OFFICIAL GOVERNMENT-STYLE HERO */}
       <section id="home" className="mabini-official-hero">
-        <div className="mabini-official-hero__background">
-          <img
-            src="/images/welcome-mabini.jpg"
-            alt="Welcome to Mabini, Pangasinan"
-          />
-        </div>
-
+        
+        <HeroVideo />
         <div className="mabini-official-hero__overlay" />
 
         <div className="mabini-official-hero__content">
@@ -216,15 +207,9 @@ export default function Home() {
                 }}
               >
                 {place.image_url ? (
-                  <img
-                    src={place.image_url}
-                    alt={place.title}
-                    loading="lazy"
-                  />
+                  <img src={place.image_url} alt={place.title} loading="lazy" />
                 ) : (
-                  <div className="place-no-image">
-                    No Image Available
-                  </div>
+                  <div className="place-no-image">No Image Available</div>
                 )}
 
                 <div className="card-body">
@@ -285,16 +270,14 @@ export default function Home() {
         </div>
 
         <div className="hotline-grid">
-          {hotlines.map(([title, ...nums], i) => (
+          {hotlines.map(({ title, phones, email }, i) => (
             <div
-              className={`hotline-card${
-                i === 0 ? " hotline-card--primary" : ""
-              }`}
+              className={`hotline-card${i === 0 ? " hotline-card--primary" : ""}`}
               key={title}
             >
               <h3>{title}</h3>
 
-              {nums.map((num) => (
+              {phones.map(([num, network]) => (
                 <a key={num} href={`tel:${num.replaceAll(" ", "")}`}>
                   <svg
                     viewBox="0 0 24 24"
@@ -310,10 +293,30 @@ export default function Home() {
                       strokeLinejoin="round"
                     />
                   </svg>
-
                   {num}
+                  {network && <span className="hotline-net">{network}</span>}
                 </a>
               ))}
+
+              {email && (
+                <a className="hotline-email" href={`mailto:${email}`}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 6h18v12H3z M3 7l9 6 9-6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {email}
+                </a>
+              )}
             </div>
           ))}
         </div>

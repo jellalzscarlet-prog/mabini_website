@@ -1,0 +1,14 @@
+.mabini-official-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Visitors who prefer less motion see the still image instead */
+@media (prefers-reduced-motion: reduce) {
+  .mabini-official-hero__video {
+    display: none;
+  }
+}

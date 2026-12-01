@@ -35,7 +35,6 @@ export default function Officials() {
             <div className="leadership-info">
               <span>LOCAL GOVERNMENT</span>
               <h3>{title}</h3>
-              <p>View official profile →</p>
             </div>
           </Link>
         ))}
@@ -60,7 +59,6 @@ export default function Officials() {
 
             <div className="card-body officials-card-body">
               <h3>{title}</h3>
-              <p>View members →</p>
             </div>
           </Link>
         ))}

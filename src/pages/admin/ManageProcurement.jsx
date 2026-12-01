@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 
-const categories = ["Procurement Plan", "Bids"];
+const categories = ["Bid Opening", "Notice of Award", "Notice to Proceed"];
 
 export default function ManageProcurement() {
   const [records, setRecords] = useState([]);
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Procurement Plan");
+  const [category, setCategory] = useState(categories[0]);
   const [projectDate, setProjectDate] = useState("");
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [existingDocument, setExistingDocument] = useState("");
@@ -55,9 +55,14 @@ export default function ManageProcurement() {
     return matchesSearch && matchesCategory;
   });
 
+  // Records saved under an old category will not appear on the website
+  const outdatedCount = records.filter(
+    (record) => !categories.includes(record.category)
+  ).length;
+
   function resetForm() {
     setTitle("");
-    setCategory("Procurement Plan");
+    setCategory(categories[0]);
     setProjectDate("");
     setSelectedDocument(null);
     setExistingDocument("");
@@ -72,7 +77,11 @@ export default function ManageProcurement() {
   function editRecord(record) {
     setEditingId(record.id);
     setTitle(record.title || "");
-    setCategory(record.category || "Procurement Plan");
+    // Old categories (Procurement Plan / Bids) are no longer on the list,
+    // so start the dropdown on the first valid one and let the admin choose.
+    setCategory(
+      categories.includes(record.category) ? record.category : categories[0]
+    );
     setProjectDate(record.project_date || "");
     setExistingDocument(record.document_url || "");
     setSelectedDocument(null);
@@ -207,7 +216,7 @@ export default function ManageProcurement() {
       <header className="manage-header">
         <div>
           <h1>Manage Procurement & Bids</h1>
-          <p>Manage Procurement Plan and Bids records.</p>
+          <p>Manage Bid Opening, Notice of Award, and Notice to Proceed records.</p>
         </div>
 
         <Link to="/admin/dashboard" className="back-button">
@@ -302,6 +311,14 @@ export default function ManageProcurement() {
             </p>
           </div>
         </div>
+
+        {outdatedCount > 0 && (
+          <p className="admin-error">
+            {outdatedCount} record{outdatedCount === 1 ? "" : "s"} use an old
+            category (such as Procurement Plan or Bids) and are not shown on
+            the website. Edit each one and choose a new category.
+          </p>
+        )}
 
         <div className="officials-table-filters">
           <input

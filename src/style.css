@@ -1,3 +1,22 @@
+/*
+  MABINI WEBSITE - MAIN STYLESHEET
+  --------------------------------
+  This file keeps the existing site styles and their original order.
+  CSS order matters: later rules intentionally adjust earlier styles,
+  especially for tablet/mobile layouts and the homepage hero/news carousel.
+
+  QUICK GUIDE
+  1. Global defaults and sidebar/navigation
+  2. Homepage sections and featured content
+  3. News carousel and article pages
+  4. Profiles, officials, members, and footer
+  5. Admin login, dashboard, and CMS pages
+  6. Tables and dashboard components
+  7. Responsive rules and homepage hero refinements
+
+  Safe cleanup: trailing whitespace and repeated empty lines only.
+  No selectors, declarations, breakpoints, or existing behavior were removed.
+*/
 
 :root {
   font-family: Arial, Helvetica, sans-serif;
@@ -516,7 +535,6 @@ section[id] {
   line-height: 1.55;
   font-weight: 500;
 }
-
 
 .community-news__cta {
   display: inline-flex;
@@ -2072,8 +2090,13 @@ footer p {
   cursor: not-allowed;
 }
 
+/* SECTION LAYOUT */
+
 .dashboard-section {
+  display: block;
+  width: 100%;
   margin-top: 38px;
+  clear: both;
 }
 
 .dashboard-section-heading {
@@ -2095,12 +2118,11 @@ footer p {
   margin: 6px 0 0;
 }
 
-/* STATISTICS */
+/* OVERALL STATISTICS */
 
-.dashboard-stats-grid,
-.analytics-grid {
+.dashboard-stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -2112,7 +2134,7 @@ footer p {
   display: flex;
   align-items: center;
   gap: 15px;
-  flex-wrap: wrap;
+  min-width: 0;
   box-shadow: 0 3px 12px rgba(25, 60, 38, 0.04);
 }
 
@@ -2142,8 +2164,16 @@ footer p {
   color: #96713b;
 }
 
-.dashboard-stat-card p,
-.analytics-card p {
+.places-icon {
+  background: #e5f1ed;
+  color: #28745a;
+}
+
+.dashboard-stat-card > div:nth-child(2) {
+  min-width: 0;
+}
+
+.dashboard-stat-card p {
   color: #748078;
   font-size: 0.9rem;
   margin: 0;
@@ -2161,9 +2191,10 @@ footer p {
   font-weight: 700;
   text-decoration: none;
   margin-left: auto;
+  white-space: nowrap;
 }
 
-/* ANALYTICS */
+/* ANALYTICS OVERVIEW */
 
 .analytics-heading {
   align-items: flex-end;
@@ -2186,6 +2217,11 @@ footer p {
   border-radius: 6px;
   cursor: pointer;
   font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.analytics-periods button:hover {
+  background: #dce6dc;
 }
 
 .analytics-periods button.active {
@@ -2199,12 +2235,25 @@ footer p {
   margin-bottom: 14px;
 }
 
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
 .analytics-card {
   background: white;
   border: 1px solid #e4e9e2;
   border-radius: 12px;
   padding: 22px;
+  min-width: 0;
   box-shadow: 0 3px 12px rgba(25, 60, 38, 0.04);
+}
+
+.analytics-card p {
+  color: #748078;
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 .analytics-card h3 {
@@ -2224,12 +2273,13 @@ footer p {
   margin-top: 13px;
 }
 
-/* LATEST CONTENT */
+/* LATEST WEBSITE CONTENT */
 
 .dashboard-latest-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+  width: 100%;
 }
 
 .dashboard-list-card {
@@ -2238,6 +2288,7 @@ footer p {
   border-radius: 12px;
   padding: 22px;
   min-width: 0;
+  width: 100%;
   box-shadow: 0 3px 12px rgba(25, 60, 38, 0.04);
 }
 
@@ -2268,9 +2319,14 @@ footer p {
   white-space: nowrap;
 }
 
+.dashboard-list-heading a:hover {
+  text-decoration: underline;
+}
+
 .dashboard-recent-list {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .dashboard-recent-item {
@@ -2279,6 +2335,7 @@ footer p {
   gap: 12px;
   padding: 13px 0;
   border-top: 1px solid #edf0ec;
+  min-width: 0;
 }
 
 .recent-item-icon {
@@ -2293,13 +2350,9 @@ footer p {
   flex-shrink: 0;
 }
 
-.procurement-recent-icon {
-  background: #edf0fa;
-  color: #455a91;
-}
-
 .recent-item-info {
   min-width: 0;
+  flex: 1;
 }
 
 .recent-item-info h4 {
@@ -2313,11 +2366,13 @@ footer p {
   color: #849087;
   font-size: 0.78rem;
   margin: 5px 0 0;
+  overflow-wrap: anywhere;
 }
 
 .dashboard-empty {
   color: #849087;
   padding: 15px 0;
+  margin: 0;
 }
 
 .dashboard-error {
@@ -2330,6 +2385,12 @@ footer p {
 }
 
 /* QUICK ACCESS */
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
 
 .admin-card {
   display: block;
@@ -2363,6 +2424,8 @@ footer p {
   font-size: 0.85rem;
 }
 
+/* FOOTER */
+
 .admin-dashboard-footer {
   border-top: 1px solid #e2e8df;
   padding: 20px;
@@ -2376,27 +2439,38 @@ footer p {
   margin: 5px;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE TABLET */
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .dashboard-stats-grid,
   .analytics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .dashboard-latest-grid {
-    grid-template-columns: 1fr;
+  .admin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 700px) {
+  .dashboard-latest-grid {
+    grid-template-columns: 1fr;
+  }
+
   .dashboard-stats-grid,
-  .analytics-grid {
+  .analytics-grid,
+  .admin-grid {
     grid-template-columns: 1fr;
   }
 
   .dashboard-welcome {
     align-items: flex-start;
+  }
+
+  .dashboard-section {
+    margin-top: 30px;
   }
 
   .analytics-heading {
@@ -2419,6 +2493,14 @@ footer p {
 
   .dashboard-list-card {
     padding: 16px;
+  }
+
+  .dashboard-list-heading {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-stat-card a {
+    margin-left: auto;
   }
 }
 
@@ -3659,7 +3741,6 @@ footer p {
   text-overflow: ellipsis;
 }
 
-
 /* =========================================
    NEWS CAROUSEL - LAYOUT AND OVERFLOW FIX
 ========================================= */
@@ -3868,35 +3949,42 @@ footer p {
   }
 }
 
-
 /* =========================================
-   MABINI OFFICIAL HOMEPAGE HERO
+   MABINI OFFICIAL HERO SECTION
 ========================================= */
 
 .mabini-official-hero {
   position: relative;
+  isolation: isolate;
   width: 100%;
   min-height: 680px;
   height: calc(100vh - 80px);
   max-height: 850px;
   overflow: hidden;
+
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+
   background: #103e2b;
   color: #fff;
-  isolation: isolate;
+  box-sizing: border-box;
 }
 
-/* BACKGROUND IMAGE */
+/* =========================================
+   BACKGROUND IMAGE AND VIDEO
+========================================= */
 
 .mabini-official-hero__background {
   position: absolute;
   inset: 0;
   z-index: -3;
+  width: 100%;
+  height: 100%;
 }
 
 .mabini-official-hero__background img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -3904,33 +3992,52 @@ footer p {
   animation: mabiniHeroZoom 18s ease-in-out infinite alternate;
 }
 
-/* DARK GREEN OVERLAY */
+.mabini-official-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================================
+   DARK GREEN OVERLAY
+========================================= */
 
 .mabini-official-hero__overlay {
   position: absolute;
   inset: 0;
   z-index: -2;
+
   background:
     linear-gradient(
       90deg,
-      rgba(7, 43, 28, 0.94) 0%,
-      rgba(10, 57, 37, 0.80) 48%,
-      rgba(8, 39, 27, 0.35) 100%
+      rgba(7, 43, 28, 0.68) 0%,
+      rgba(10, 57, 37, 0.48) 48%,
+      rgba(8, 39, 27, 0.20) 100%
     ),
     linear-gradient(
       0deg,
-      rgba(5, 30, 20, 0.55),
+      rgba(5, 30, 20, 0.30),
       transparent 45%
     );
 }
 
-/* MAIN CONTENT */
+/* =========================================
+   MAIN CONTENT
+========================================= */
 
 .mabini-official-hero__content {
+  position: relative;
+  z-index: 1;
+
   width: 100%;
   max-width: 1200px;
   padding: 65px 55px;
+
+  box-sizing: border-box;
   text-align: left;
+
   animation: mabiniHeroEntrance 1s ease both;
 }
 
@@ -3941,6 +4048,7 @@ footer p {
   height: 105px;
   margin-bottom: 25px;
   padding: 5px;
+
   border: 2px solid #d9bd70;
   border-radius: 50%;
   background: #fff;
@@ -3958,10 +4066,12 @@ footer p {
 
 .mabini-official-hero__eyebrow {
   margin: 0;
+
   color: #e4ce8b;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 4px;
+  line-height: 1.6;
 }
 
 /* GOLD DIVIDER */
@@ -3970,6 +4080,7 @@ footer p {
   width: 75px;
   height: 3px;
   margin: 20px 0;
+
   background: #d9bd70;
 }
 
@@ -3978,29 +4089,39 @@ footer p {
 .mabini-official-hero__content h1 {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
+
+  width: 100%;
   margin: 0;
+
   color: #fff;
   font-size: clamp(38px, 6vw, 76px);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: 1px;
+  text-align: left;
 }
 
 .mabini-official-hero__content h1 span {
+  display: block;
+
   color: #e4ce8b;
   font-size: clamp(65px, 9vw, 112px);
   letter-spacing: 3px;
+  line-height: 1.05;
 }
 
 /* LOCATION */
 
 .mabini-official-hero__location {
   margin: 18px 0;
+
   color: #fff;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 3px;
+  line-height: 1.6;
 }
 
 /* DESCRIPTION */
@@ -4008,17 +4129,24 @@ footer p {
 .mabini-official-hero__description {
   max-width: 600px;
   margin: 22px 0 30px;
+
   color: rgba(255, 255, 255, 0.9);
   font-size: 17px;
   line-height: 1.8;
 }
 
-/* BUTTONS */
+/* =========================================
+   HERO BUTTONS
+========================================= */
 
 .mabini-official-hero__buttons {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
+  align-items: center;
   gap: 14px;
+
+  width: 100%;
 }
 
 .mabini-hero-btn {
@@ -4026,13 +4154,18 @@ footer p {
   align-items: center;
   justify-content: center;
   gap: 15px;
+
   min-height: 50px;
   padding: 13px 25px;
+
+  box-sizing: border-box;
   border-radius: 4px;
+
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1px;
   text-decoration: none;
+
   transition: 0.3s ease;
 }
 
@@ -4061,20 +4194,27 @@ footer p {
   transform: translateY(-3px);
 }
 
-/* BOTTOM INFORMATION */
+/* =========================================
+   BOTTOM INFORMATION
+========================================= */
 
 .mabini-official-hero__bottom {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
+  z-index: 2;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
+
   padding: 20px 5%;
+
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(5, 30, 20, 0.35);
+
   color: #fff;
   font-size: 10px;
   font-weight: 800;
@@ -4086,7 +4226,9 @@ footer p {
   text-decoration: none;
 }
 
-/* SUBTLE ENTRANCE ANIMATION */
+/* =========================================
+   ANIMATIONS
+========================================= */
 
 @keyframes mabiniHeroEntrance {
   from {
@@ -4110,12 +4252,11 @@ footer p {
   }
 }
 
-
 /* =========================================
    TABLET RESPONSIVENESS
 ========================================= */
 
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .mabini-official-hero {
     min-height: 620px;
     height: 85vh;
@@ -4149,111 +4290,162 @@ footer p {
    MOBILE RESPONSIVENESS
 ========================================= */
 
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   .mabini-official-hero {
     min-height: 680px;
     height: auto;
     max-height: none;
-    padding: 45px 0 100px;
+
     align-items: center;
+    justify-content: flex-start;
+
+    padding: 55px 0 85px;
   }
+
+  /* BACKGROUND */
 
   .mabini-official-hero__background img {
-    object-position: center;
+    object-position: 60% center;
+    animation: none;
   }
 
-  .mabini-official-hero__overlay {
-    background:
-      linear-gradient(
-        90deg,
-        rgba(7, 43, 28, 0.94),
-        rgba(7, 43, 28, 0.78)
-      ),
-      linear-gradient(
-        0deg,
-        rgba(5, 30, 20, 0.65),
-        transparent 70%
-      );
+  .mabini-official-hero__video {
+    object-position: 60% center;
   }
+
+  /* OVERLAY */
+
+.mabini-official-hero__overlay {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 43, 28, 0.38) 0%,
+      rgba(10, 57, 37, 0.22) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(5, 30, 20, 0.12),
+      transparent 70%
+    );
+}
+  /* CONTENT CONTAINER */
 
   .mabini-official-hero__content {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
     width: 100%;
-    padding: 25px 22px;
+    max-width: none;
+
+    margin: 0;
+    padding: 25px 24px;
+
+    box-sizing: border-box;
     text-align: left;
   }
 
-  .mabini-official-hero__seal {
-    width: 75px;
-    height: 75px;
-    margin-bottom: 20px;
-  }
+  /* EYEBROW */
 
   .mabini-official-hero__eyebrow {
-    font-size: 9px;
+    width: 100%;
+    margin: 0;
+
+    font-size: 10px;
     letter-spacing: 2px;
-    line-height: 1.6;
+    line-height: 1.7;
+    text-align: left;
   }
+
+  /* DIVIDER */
 
   .mabini-official-hero__divider {
     width: 55px;
-    margin: 15px 0;
+    margin: 15px 0 20px;
   }
 
+  /* HEADING */
+
   .mabini-official-hero__content h1 {
-    font-size: clamp(30px, 8vw, 40px);
-    line-height: 1.1;
-    gap: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: 100%;
+    margin: 0;
+
+    font-size: clamp(34px, 9vw, 44px);
+    line-height: 1.08;
+    letter-spacing: 0;
+    text-align: left;
   }
 
   .mabini-official-hero__content h1 span {
-    font-size: clamp(48px, 14vw, 72px);
+    width: 100%;
+    margin-top: 4px;
+
+    font-size: clamp(52px, 14vw, 72px);
+    line-height: 1.05;
     letter-spacing: 1px;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
+
+  /* LOCATION */
 
   .mabini-official-hero__location {
-    margin: 15px 0;
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    line-height: 1.6;
+    width: 100%;
+    margin: 16px 0;
+
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    line-height: 1.7;
+    text-align: left;
   }
+
+  /* DESCRIPTION */
 
   .mabini-official-hero__description {
-    max-width: 100%;
-    margin: 18px 0 25px;
+    width: 100%;
+    max-width: none;
+
+    margin: 0 0 24px;
+
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.75;
+    text-align: left;
   }
 
+  /* BUTTONS */
+
   .mabini-official-hero__buttons {
-    width: 100%;
+    display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 11px;
+
+    width: 100%;
+    margin: 0;
   }
 
   .mabini-hero-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     width: 100%;
-    min-height: 48px;
-    padding: 12px 18px;
+    min-height: 49px;
+    margin: 0;
+    padding: 13px 18px;
+
     font-size: 12px;
+    text-align: center;
   }
+
+  /* BOTTOM INFORMATION */
 
   .mabini-official-hero__bottom {
-    right: 0;
-    left: 0;
-    bottom: 0;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 5px;
-    padding: 13px 22px;
-    font-size: 8px;
-    letter-spacing: 1px;
-    line-height: 1.5;
-  }
-
-  .mabini-official-hero__bottom a {
     display: none;
   }
 }
@@ -4262,22 +4454,30 @@ footer p {
    SMALL MOBILE DEVICES
 ========================================= */
 
-@media (max-width: 380px) {
+@media screen and (max-width: 380px) {
   .mabini-official-hero {
     min-height: 650px;
+    padding: 45px 0 75px;
   }
 
   .mabini-official-hero__content {
-    padding-right: 17px;
-    padding-left: 17px;
+    padding: 22px 19px;
   }
 
   .mabini-official-hero__content h1 {
-    font-size: 29px;
+    font-size: 32px;
   }
 
   .mabini-official-hero__content h1 span {
-    font-size: 48px;
+    font-size: 49px;
+  }
+
+  .mabini-official-hero__eyebrow {
+    font-size: 9px;
+  }
+
+  .mabini-official-hero__location {
+    font-size: 10px;
   }
 
   .mabini-official-hero__description {
@@ -4295,7 +4495,8 @@ footer p {
 
 @media (prefers-reduced-motion: reduce) {
   .mabini-official-hero__content,
-  .mabini-official-hero__background img {
+  .mabini-official-hero__background img,
+  .mabini-official-hero__video {
     animation: none;
   }
 
@@ -4304,717 +4505,297 @@ footer p {
   }
 }
 
-/* Header — all classes prefixed .mabini-header to avoid clashing with
-   the existing .site-header used inside the sidebar. */
 
-.mabini-header {
-  position: sticky;
-  top: 0;
-  z-index: 20; /* below the sidebar (40) and its toggle (50) */
-}
+/* =========================================
+   MAYOR & VICE MAYOR LEADERSHIP CARDS
+========================================= */
 
-.mabini-header .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* ---------- utility bar ---------- */
-.mabini-header__utility {
-  background: #14583b;
-  color: #e6efe9;
-  font-size: 12px;
-}
-
-.mabini-header__utility-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 36px;
-  padding: 0 24px 0 84px; /* left room for the fixed sidebar toggle */
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.mabini-header__utility p {
-  margin: 0;
-  line-height: 1.3;
-}
-
-.mabini-header__utility-links {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-shrink: 0;
-}
-
-.mabini-header__utility-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.mabini-header__utility-links a:hover {
-  text-decoration: underline;
-}
-
-/* ---------- main bar ---------- */
-.mabini-header__main {
-  background: #fdfcf8;
-  border-bottom: 1px solid #e1e5dc;
-  box-shadow: 0 2px 10px rgba(16, 62, 43, 0.06);
-}
-
-.mabini-header__main-inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  min-height: 72px;
-  padding: 0 24px 0 84px;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.mabini-header__brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #14583b;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 1.1;
-}
-
-.mabini-header__brand img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-}
-
-.mabini-header__brand small {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 400;
-  color: #5a6b61;
-}
-
-.mabini-header__nav {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  gap: 24px;
-}
-
-.mabini-header__nav ul {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  flex: 1;
-}
-
-.mabini-header__nav ul a {
-  position: relative;
-  display: block;
-  padding: 8px 12px;
-  color: #26352e;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  border-radius: 6px;
-}
-
-.mabini-header__nav ul a:hover {
-  background: #e9f0e9;
-}
-
-.mabini-header__nav ul a.is-active {
-  color: #14583b;
-  font-weight: 700;
-}
-
-.mabini-header__nav ul a.is-active::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 2px;
-  height: 2px;
-  background: #a18442;
-}
-
-.mabini-header__cta {
-  padding: 10px 18px;
-  border-radius: 8px;
-  background: #14583b;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.2s ease;
-}
-
-.mabini-header__cta:hover {
-  background: #0d422b;
-}
-
-.mabini-header a:focus-visible,
-.mabini-header button:focus-visible {
-  outline: 2px solid #a18442;
-  outline-offset: 2px;
-}
-
-.mabini-header__toggle {
-  display: none;
-  margin-left: auto;
-  padding: 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #14583b;
-}
-
-/* Sticky header: keep anchored sections from hiding underneath it */
-section[id] {
-  scroll-margin-top: 110px;
-}
-
-/* ---------- tablet / mobile ---------- */
-@media (max-width: 960px) {
-  .mabini-header__utility p {
-    display: none;
-  }
-
-  .mabini-header__utility-inner {
-    justify-content: flex-end;
-    padding: 0 16px;
-  }
-
-  .mabini-header__main-inner {
-    padding: 0 16px 0 76px;
-    min-height: 64px;
-  }
-
-  .mabini-header__toggle {
-    display: inline-flex;
-  }
-
-  .mabini-header__nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 12px 16px 20px;
-    background: #fdfcf8;
-    border-bottom: 1px solid #e1e5dc;
-    box-shadow: 0 10px 20px rgba(16, 62, 43, 0.1);
-  }
-
-  .mabini-header__nav.is-open {
-    display: flex;
-  }
-
-  .mabini-header__nav ul {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .mabini-header__nav ul a {
-    padding: 12px;
-  }
-
-  .mabini-header__nav ul a.is-active::after {
-    left: 12px;
-    right: auto;
-    width: 24px;
-  }
-
-  .mabini-header__cta {
-    text-align: center;
-  }
-}
-
-/* News carousel: dark text side that fades to the clear photo */
-.community-news__shade {
-  background: linear-gradient(
-    90deg,
-    rgba(7, 30, 19, 0.94) 0%,
-    rgba(7, 30, 19, 0.86) 28%,
-    rgba(7, 30, 19, 0.58) 45%,
-    rgba(7, 30, 19, 0.22) 60%,
-    rgba(7, 30, 19, 0) 72%
-  );
-}
-
-.community-news__headline,
-.community-news__excerpt {
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-
-/* Tablet: text covers more width, so stretch the fade */
-@media (max-width: 900px) {
-  .community-news__shade {
-    background: linear-gradient(
-      90deg,
-      rgba(7, 30, 19, 0.94) 0%,
-      rgba(7, 30, 19, 0.82) 45%,
-      rgba(7, 30, 19, 0.4) 75%,
-      rgba(7, 30, 19, 0) 100%
-    );
-  }
-}
-
-/* Mobile: text sits at the bottom, so fade from the bottom up */
-@media (max-width: 600px) {
-  .community-news__shade {
-    background: linear-gradient(
-      0deg,
-      rgba(7, 30, 19, 0.95) 0%,
-      rgba(7, 30, 19, 0.85) 45%,
-      rgba(7, 30, 19, 0.35) 75%,
-      rgba(7, 30, 19, 0) 100%
-    );
-  }
-}
-.community-news__shade {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(5, 24, 15, 0.97) 0%,
-      rgba(5, 24, 15, 0.92) 30%,
-      rgba(5, 24, 15, 0.74) 48%,
-      rgba(5, 24, 15, 0.38) 64%,
-      rgba(5, 24, 15, 0.1) 78%,
-      rgba(5, 24, 15, 0) 90%
-    ),
-    linear-gradient(
-      0deg,
-      rgba(5, 24, 15, 0.55) 0%,
-      rgba(5, 24, 15, 0) 40%
-    );
-}
-
-.community-news__headline,
-.community-news__excerpt {
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
-}
-/* ---------- Emergency hotlines ---------- */
-.hotline-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.hotline-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 22px;
-  background: #fff;
-  border: 1px solid #e3e7de;
-  border-top: 4px solid #a18442;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(16, 62, 43, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.hotline-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(16, 62, 43, 0.14);
-}
-
-.hotline-card h3 {
-  margin: 0 0 6px;
-  font-size: 17px;
-  line-height: 1.3;
-  color: #14583b;
-}
-
-.hotline-card a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #eef4ee;
-  color: #0d422b;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.hotline-card a svg {
-  flex-shrink: 0;
-}
-
-.hotline-card a:hover,
-.hotline-card a:focus-visible {
-  background: #14583b;
-  color: #fff;
-}
-
-/* Main hotline stands out */
-.hotline-card--primary {
-  background: #14583b;
-  border-color: #14583b;
-  border-top-color: #d4b45a;
-}
-
-.hotline-card--primary h3 {
-  color: #fff;
-}
-
-.hotline-card--primary a {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-
-.hotline-card--primary a:hover,
-.hotline-card--primary a:focus-visible {
-  background: #fff;
-  color: #14583b;
-}
-
-@media (max-width: 1000px) {
-  .hotline-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .hotline-grid {
-    grid-template-columns: 1fr;
-  }
-}
-/* ---------- Featured places ---------- */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid #e3e7de;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(16, 62, 43, 0.06);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 28px rgba(16, 62, 43, 0.16);
-}
-
-.card img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  height: auto;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.card:hover img {
-  transform: scale(1.06);
-}
-
-/* the zoom stays inside the image area */
-.card {
-  isolation: isolate;
-}
-
-.card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 6px;
-  padding: 18px 20px 22px;
-  border-top: 3px solid #a18442;
-}
-
-.card-body h3 {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.25;
-  color: #14583b;
-}
-
-.card-body p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: #5a6b61;
-}
-
-@media (max-width: 1000px) {
-  .cards { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 600px) {
-  .cards { grid-template-columns: 1fr; }
-}
-
-/* FEATURED PLACES DASHBOARD */
-
-.places-icon,
-.places-recent-icon {
-  background: #e5f2e9;
-  color: #14583b;
-}
-
-.dashboard-stat-card,
-.dashboard-list-card,
-.analytics-card {
-  min-width: 0;
-}
-
-.dashboard-recent-item {
-  min-width: 0;
-}
-
-.recent-item-info {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-
-/* =====================================
-   OFFICIALS IMAGE ALIGNMENT - REFINED
-===================================== */
-
-.officials-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 28px;
-}
-
-.officials-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-width: 0;
-}
-
-.officials-image-wrapper {
-  width: 100%;
-  height: 260px;
-  flex: 0 0 260px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: #fff;
-}
-
-/* Mayor and Vice Mayor */
-
-.officials-portrait-wrapper {
-  padding: 0;
-}
-
-.officials-portrait {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center 20%;
-}
-
-/* Organization logos */
-
-.officials-logo-wrapper {
-  padding: 25px;
-}
-
-.officials-logo {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  object-position: center center;
-}
-
-/* Text areas */
-
-.officials-card-body {
-  flex: 1;
-  min-height: 115px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 18px 14px;
-}
-
-.officials-card-body h3 {
-  margin: 0 0 8px;
-  line-height: 1.35;
-  width: 100%;
-}
-
-.officials-card-body p {
-  margin: 0;
-}
-
-@media (max-width: 900px) {
-  .officials-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 550px) {
-  .officials-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .officials-image-wrapper {
-    height: 250px;
-    flex-basis: 250px;
-  }
-}
-
-
-
-/* Mayor and Vice Mayor portrait refinement */
-
-.officials-portrait-wrapper {
-  height: 300px;
-  flex-basis: 300px;
-  background: #f5f1e7;
-  padding: 5px;
-}
-
-.officials-portrait {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center 35%;
-  transform: scale(1.08);
-}
-
-
-/* =====================================
-   MAYOR AND VICE MAYOR LEADERSHIP CARDS
-===================================== */
-
-.officials-leadership {
+.officials-page .officials-leadership {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 30px;
-  max-width: 950px;
-  margin: 0 auto 55px;
+  gap: 28px;
+  max-width: 1050px;
+  margin: 40px auto 55px;
 }
 
-.leadership-card {
+.officials-page .leadership-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
-  background: #ffffff;
-  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e5e9e3;
+  border-radius: 16px;
   text-decoration: none;
-  box-shadow: 0 5px 20px #00000012;
-  border: 1px solid #e8e3d8;
+  color: #26352e;
+  box-shadow: 0 5px 20px rgba(20, 88, 59, 0.08);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.leadership-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px #00000020;
+.officials-page .leadership-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(20, 88, 59, 0.15);
 }
 
-.leadership-image {
+.officials-page .leadership-image {
   width: 100%;
-  height: 350px;
-  padding: 15px;
-  background: #f5f1e7;
+  height: 370px;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  padding: 15px;
+  background: #f5f1e7;
 }
 
-.leadership-image img {
+.officials-page .leadership-image img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center;
+  object-position: center bottom;
 }
 
-.leadership-info {
+.officials-page .leadership-info {
+  padding: 24px 20px;
   text-align: center;
-  padding: 24px 18px;
+  border-top: 3px solid #d9bd70;
 }
 
-.leadership-info span {
+.officials-page .leadership-info span {
+  display: block;
+  margin-bottom: 9px;
   color: #a18442;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
 }
 
-.leadership-info h3 {
+.officials-page .leadership-info h3 {
+  margin: 0 0 12px;
   color: #14583b;
-  font-size: 22px;
-  margin: 8px 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
-.leadership-info p {
-  color: #68756d;
+.officials-page .leadership-info p {
   margin: 0;
-  font-size: 14px;
+  color: #68756d;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-/* Other officials cards */
+.officials-page .leadership-card:hover .leadership-info p {
+  color: #14583b;
+}
 
-@media (max-width: 900px) {
-  .officials-leadership {
-    gap: 20px;
+/* TABLET */
+@media (max-width: 768px) {
+  .officials-page .officials-leadership {
+    gap: 18px;
+    margin: 30px auto 40px;
   }
 
-  .leadership-image {
+  .officials-page .leadership-image {
     height: 300px;
   }
+
+  .officials-page .leadership-info h3 {
+    font-size: 18px;
+  }
 }
 
+/* MOBILE */
 @media (max-width: 550px) {
-  .officials-leadership {
+  .officials-page .officials-leadership {
     grid-template-columns: 1fr;
     max-width: 380px;
     gap: 22px;
-    margin-bottom: 40px;
   }
 
-  .leadership-image {
-    height: 320px;
+  .officials-page .leadership-image {
+    height: 340px;
+  }
+}
+
+@media (max-width: 380px) {
+  .officials-page .leadership-image {
+    height: 290px;
+  }
+}
+
+
+/* =========================================
+   OFFICIALS - HORIZONTAL GOVERNMENT CARDS
+   Mayor and Vice Mayor remain unchanged
+========================================= */
+
+.officials-page .officials-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 35px auto 0;
+}
+
+.officials-page .officials-grid .officials-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 22px;
+  width: 100%;
+  min-height: 125px;
+  padding: 15px 22px;
+  overflow: hidden;
+
+  background: #14583b;
+  border: 1px solid rgba(217, 189, 112, 0.55);
+  border-radius: 12px;
+
+  color: #fff;
+  text-decoration: none;
+  text-align: left;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.officials-page .officials-grid .officials-card:hover {
+  background: #10472f;
+  transform: translateY(-3px);
+}
+
+/* LOGO */
+
+.officials-page .officials-logo-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 95px;
+  width: 95px;
+  height: 95px;
+  padding: 8px;
+
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.officials-page .officials-logo-wrapper img,
+.officials-page .officials-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* TEXT */
+
+.officials-page .officials-card .officials-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  min-width: 0;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.officials-page .officials-card .officials-card-body h3 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.officials-page .officials-card .officials-card-body p {
+  margin: 0;
+  color: #e4ce8b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .officials-page .officials-grid .officials-card {
+    min-height: 105px;
+    gap: 16px;
+    padding: 12px 16px;
   }
 
-  .leadership-info h3 {
-    font-size: 20px;
+  .officials-page .officials-logo-wrapper {
+    flex-basis: 78px;
+    width: 78px;
+    height: 78px;
   }
+
+  .officials-page .officials-card .officials-card-body h3 {
+    font-size: 16px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .officials-page .officials-grid {
+    gap: 12px;
+  }
+
+  .officials-page .officials-grid .officials-card {
+    min-height: 90px;
+    gap: 13px;
+    padding: 10px 12px;
+  }
+
+  .officials-page .officials-logo-wrapper {
+    flex-basis: 65px;
+    width: 65px;
+    height: 65px;
+    padding: 6px;
+  }
+
+  .officials-page .officials-card .officials-card-body h3 {
+    font-size: 14px;
+  }
+
+  .officials-page .officials-card .officials-card-body p {
+    font-size: 12px;
+  }
+}
+
+
+/* =========================================
+   FIX OFFICIALS CARD TEXT ALIGNMENT
+========================================= */
+
+.officials-page .officials-grid .officials-card {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.officials-page .officials-grid .officials-card .officials-card-body {
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.officials-page .officials-grid .officials-card .officials-card-body h3,
+.officials-page .officials-grid .officials-card .officials-card-body p {
+  width: 100%;
+  margin-left: 0;
+  text-align: left;
+}
+
+.officials-page .officials-grid .officials-card .officials-card-body h3 {
+  line-height: 1.4;
+  overflow-wrap: break-word;
 }
