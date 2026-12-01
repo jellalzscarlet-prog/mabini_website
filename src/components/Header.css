@@ -93,6 +93,7 @@
   width: 48px;
   height: 48px;
   object-fit: contain;
+  border-radius: 50%;
 }
 
 .mabini-header__brand small {
@@ -258,4 +259,14 @@ section[id] {
   .mabini-header__clock {
     justify-content: center;
   }
+}
+/* Force the logo and name to the left edge */
+.mabini-header .mabini-header__main-inner {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+.mabini-header .mabini-header__brand {
+  margin-left: 0 !important;
+  margin-right: auto !important;
 }
