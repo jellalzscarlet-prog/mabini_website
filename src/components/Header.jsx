@@ -1,11 +1,10 @@
+
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./Header.css";
 
-// Email shown in the top bar (change this to your official address)
 const CONTACT_EMAIL = "lgumabini117@gmail.com";
 
-// `section` = a block on the home page, `path` = a separate page
 const links = [
   { label: "Home", section: "home" },
   { label: "About", section: "about" },
@@ -21,10 +20,11 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [now, setNow] = useState(() => new Date());
+
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  // Live clock (Philippine time, so every visitor sees Mabini's time)
+  // Philippine live clock
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
@@ -44,26 +44,52 @@ export default function Header() {
     year: "numeric",
   });
 
-  // Highlight the home-page section currently on screen
+  // Detect active homepage section and footer Contact area
   useEffect(() => {
     if (pathname !== "/") return;
 
     const sections = links
-      .filter((l) => l.section)
-      .map((l) => document.getElementById(l.section))
+      .filter((item) => item.section && item.section !== "contact")
+      .map((item) => document.getElementById(item.section))
       .filter(Boolean);
+
+    const isAtPageBottom = () =>
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 80;
+
+    const checkContact = () => {
+      if (isAtPageBottom()) {
+        setActiveSection("contact");
+      }
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (isAtPageBottom()) {
+          setActiveSection("contact");
+          return;
+        }
+
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
         });
       },
-      { rootMargin: "-40% 0px -55% 0px" }
+      {
+        rootMargin: "-40% 0px -55% 0px",
+      }
     );
 
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    sections.forEach((section) => observer.observe(section));
+
+    window.addEventListener("scroll", checkContact, { passive: true });
+    checkContact();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", checkContact);
+    };
   }, [pathname]);
 
   const hrefFor = (item) => item.path ?? `/#${item.section}`;
@@ -82,46 +108,28 @@ export default function Header() {
       return;
     }
 
-    // Already on the home page: scroll straight to the section
     if (pathname === "/") {
       document
         .getElementById(item.section)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+
+      if (item.section === "contact") {
+        setActiveSection("contact");
+      }
+
       return;
     }
 
-    // Other page: go home; App.jsx scrolls to the hash after navigating
     navigate(`/#${item.section}`);
   };
 
-  const contact = { section: "contact" };
   const home = { section: "home" };
 
   return (
     <header className="mabini-header">
-      <div className="mabini-header__utility">
-        <div className="mabini-header__utility-inner">
-          <p>Official Website of the Municipality of Mabini · Pangasinan</p>
-          <div className="mabini-header__utility-links">
-            <a href={`mailto:${CONTACT_EMAIL}`}>
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path
-                  d="M3 6h18v12H3z M3 7l9 6 9-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              {CONTACT_EMAIL}
-            </a>
-            <a href="/#contact" onClick={(e) => goTo(e, contact)}>
-              Contact
-            </a>
-          </div>
-        </div>
-      </div>
-
       <div className="mabini-header__main">
         <div className="mabini-header__main-inner">
           <a
@@ -142,14 +150,32 @@ export default function Header() {
             className="mabini-header__toggle"
             aria-expanded={open}
             aria-controls="mabini-header-nav"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpen((value) => !value)}
           >
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <span className="sr-only">
+              {open ? "Close menu" : "Open menu"}
+            </span>
+
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              aria-hidden="true"
+            >
               {open ? (
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
               ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path
+                  d="M4 7h16M4 12h16M4 17h16"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
               )}
             </svg>
           </button>
@@ -173,7 +199,12 @@ export default function Header() {
                 </li>
               ))}
             </ul>
-            <div className="mabini-header__clock" role="timer" aria-label="Current time and date in the Philippines">
+
+            <div
+              className="mabini-header__clock"
+              role="timer"
+              aria-label="Current time and date in the Philippines"
+            >
               <span className="mabini-header__time">{time}</span>
               <span className="mabini-header__date">{date}</span>
             </div>

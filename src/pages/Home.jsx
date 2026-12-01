@@ -25,9 +25,18 @@ const hotlines = [
     ],
     email: "mabinimdrrmo20@gmail.com",
   },
-  { title: "LGU Info", phones: [["0961 197 0149"]] },
-  { title: "Mabini BFP", phones: [["0917 189 2611"]] },
-  { title: "Mabini Police Station", phones: [["0998 598 5102"]] },
+  {
+    title: "LGU Info",
+    phones: [["0961 197 0149"]],
+  },
+  {
+    title: "Mabini BFP",
+    phones: [["0917 189 2611"]],
+  },
+  {
+    title: "Mabini Police Station",
+    phones: [["0998 598 5102"]],
+  },
 ];
 
 // Supports Supabase URLs and older local image filenames.
@@ -92,7 +101,6 @@ export default function Home() {
     <main>
       {/* OFFICIAL GOVERNMENT-STYLE HERO */}
       <section id="home" className="mabini-official-hero">
-        
         <HeroVideo />
         <div className="mabini-official-hero__overlay" />
 
@@ -255,71 +263,6 @@ export default function Home() {
           Sample service descriptions only. Add verified requirements, office
           details, and official contact information before publishing.
         </p>
-      </section>
-
-      {/* EMERGENCY HOTLINES */}
-      <section id="contact" className="section contact">
-        <div className="section-heading">
-          <p className="eyebrow green">LOCAL GOVERNMENT UNIT OF MABINI</p>
-          <h2>Emergency Hotline Numbers</h2>
-
-          <p>
-            For emergencies and immediate assistance, contact the following
-            offices.
-          </p>
-        </div>
-
-        <div className="hotline-grid">
-          {hotlines.map(({ title, phones, email }, i) => (
-            <div
-              className={`hotline-card${i === 0 ? " hotline-card--primary" : ""}`}
-              key={title}
-            >
-              <h3>{title}</h3>
-
-              {phones.map(([num, network]) => (
-                <a key={num} href={`tel:${num.replaceAll(" ", "")}`}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  {num}
-                  {network && <span className="hotline-net">{network}</span>}
-                </a>
-              ))}
-
-              {email && (
-                <a className="hotline-email" href={`mailto:${email}`}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 6h18v12H3z M3 7l9 6 9-6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  {email}
-                </a>
-              )}
-            </div>
-          ))}
-        </div>
       </section>
     </main>
   );

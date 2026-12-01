@@ -4799,3 +4799,226 @@ footer p {
   line-height: 1.4;
   overflow-wrap: break-word;
 }
+
+
+/* =========================================
+   OFFICIAL FACEBOOK BANNER
+========================================= */
+
+.community-news__facebook {
+  width: 100%;
+  max-width: none;
+  margin: 14px 0 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.community-news__facebook-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 24px;
+
+  width: 100%;
+  box-sizing: border-box;
+  padding: 17px 22px 17px 25px;
+
+  background: linear-gradient(120deg, #fff, #f1f7f2);
+  border: 1px solid #dce8df;
+  border-radius: 13px;
+  box-shadow: 0 4px 16px rgba(20, 88, 59, 0.07);
+}
+
+.community-news__facebook-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, #1877f2, #14583b);
+  border-radius: 13px 0 0 13px;
+}
+
+/* BRAND ROW */
+.community-news__facebook-brand {
+  grid-column: 1 / -1;
+
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* LOGO FRAME */
+.community-news__facebook-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* ACTUAL LOGO */
+.community-news__facebook-brand img.community-news__facebook-logo {
+  display: block !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+
+  flex: none !important;
+
+  object-fit: contain !important;
+  object-position: center !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+}
+
+/* BRAND TEXT */
+.community-news__facebook-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.community-news__facebook-info span {
+  color: #1877f2;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.community-news__facebook-info strong {
+  color: #174b35;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* OFFICIAL STATUS */
+.community-news__facebook-status {
+  margin-left: auto;
+  padding: 4px 9px;
+  flex-shrink: 0;
+
+  border-radius: 20px;
+  background: #e3f1e6;
+  color: #14583b;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* DESCRIPTION */
+.community-news__facebook-details {
+  min-width: 0;
+}
+
+.community-news__facebook-details h3 {
+  margin: 0 0 5px;
+  color: #174b35;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.community-news__facebook-details p {
+  max-width: 520px;
+  margin: 0;
+  color: #68776d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* FACEBOOK BUTTON */
+.community-news__facebook-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 11px 17px;
+  border-radius: 7px;
+
+  background: #1877f2;
+  color: #fff;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  box-shadow: 0 3px 9px rgba(24, 119, 242, 0.18);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.community-news__facebook-button:hover {
+  background: #14583b;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .community-news__facebook-card {
+    gap: 13px 16px;
+    padding: 15px 18px 15px 22px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .community-news__facebook-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 15px 15px 15px 19px;
+  }
+
+  .community-news__facebook-brand {
+    gap: 9px;
+  }
+
+  .community-news__facebook-logo-wrap {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .community-news__facebook-info span {
+    font-size: 8px;
+  }
+
+  .community-news__facebook-info strong {
+    font-size: 12px;
+  }
+
+  .community-news__facebook-details h3 {
+    font-size: 15px;
+  }
+
+  .community-news__facebook-details p {
+    font-size: 11px;
+  }
+
+  .community-news__facebook-button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

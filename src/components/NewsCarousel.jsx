@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
@@ -11,6 +12,7 @@ export default function NewsCarousel() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [animating, setAnimating] = useState("");
+
   const touchStartX = useRef(null);
 
   useEffect(() => {
@@ -57,7 +59,6 @@ export default function NewsCarousel() {
     };
   }, []);
 
-  // Keep the active index valid if slides shrink (e.g. a row was deleted)
   useEffect(() => {
     if (slides.length && active >= slides.length) {
       setActive(0);
@@ -65,21 +66,27 @@ export default function NewsCarousel() {
   }, [slides, active]);
 
   function goTo(index) {
-    if (index === active || animating) return;
+    if (index === active || animating || slides.length < 2) return;
+
     setAnimating("carousel-exit");
+
     window.setTimeout(() => {
       setActive((index + slides.length) % slides.length);
       setAnimating("carousel-enter");
-      window.setTimeout(() => setAnimating(""), 500);
+
+      window.setTimeout(() => {
+        setAnimating("");
+      }, 500);
     }, 250);
   }
 
   const prev = () => goTo(active - 1);
   const next = () => goTo(active + 1);
 
-  // Autoplay
   useEffect(() => {
-    if (loading || error || slides.length < 2 || paused) return undefined;
+    if (loading || error || slides.length < 2 || paused) {
+      return undefined;
+    }
 
     const timer = window.setInterval(() => {
       setActive((i) => (i + 1) % slides.length);
@@ -88,16 +95,18 @@ export default function NewsCarousel() {
     return () => window.clearInterval(timer);
   }, [loading, error, slides.length, paused]);
 
-  // Basic swipe support
   function handleTouchStart(e) {
     touchStartX.current = e.touches[0].clientX;
   }
 
   function handleTouchEnd(e) {
     if (touchStartX.current === null) return;
+
     const diff = e.changedTouches[0].clientX - touchStartX.current;
     touchStartX.current = null;
+
     if (Math.abs(diff) < 50 || slides.length < 2) return;
+
     if (diff > 0) {
       prev();
     } else {
@@ -109,7 +118,8 @@ export default function NewsCarousel() {
 
   return (
     <section className="community-news" id="news">
-      
+
+      {/* NEWS CAROUSEL */}
       <div
         className="community-news__carousel"
         role="region"
@@ -145,29 +155,35 @@ export default function NewsCarousel() {
               >
                 <img
                   src={slide.image_url || "/images/mabini-seal.jpg"}
-                  alt={slide.title || "News image"}
+                  alt={slide.title}
+                  className="community-news__image"
                 />
               </Link>
+
               <div className="community-news__shade" aria-hidden="true" />
 
               <div className="community-news__content">
                 <p className="community-news__eyebrow">
                   MUNICIPALITY OF MABINI, PANGASINAN
                 </p>
+
                 <span className="community-news__tag">
                   NEWS &amp; COMMUNITY EVENTS
                 </span>
+
                 <h3 className="community-news__headline">
                   {slide.title}
                 </h3>
+
                 <p className="community-news__excerpt">
                   {slide.description || ""}
                 </p>
+
                 <Link
                   to={`/news/${slide.id}`}
                   className="community-news__cta"
                 >
-                  View More <span aria-hidden="true">&rarr;</span>
+                  View More <span aria-hidden="true">→</span>
                 </Link>
               </div>
             </article>
@@ -180,21 +196,19 @@ export default function NewsCarousel() {
                   onClick={prev}
                   aria-label="Previous news"
                 >
-                  &#8249;
+                  ‹
                 </button>
+
                 <button
                   type="button"
                   className="community-news__arrow community-news__arrow--next"
                   onClick={next}
                   aria-label="Next news"
                 >
-                  &#8250;
+                  ›
                 </button>
 
-                <div
-                  className="community-news__counter"
-                  aria-label={`${active + 1} of ${slides.length}`}
-                >
+                <div className="community-news__counter">
                   {String(active + 1).padStart(2, "0")} /{" "}
                   {String(slides.length).padStart(2, "0")}
                 </div>
@@ -223,6 +237,59 @@ export default function NewsCarousel() {
           </>
         )}
       </div>
+
+      {/* OFFICIAL FACEBOOK BANNER */}
+      <div className="community-news__facebook">
+
+        <div className="community-news__facebook-card">
+
+          {/* FACEBOOK BRAND */}
+          <div className="community-news__facebook-brand">
+
+            <div className="community-news__facebook-logo-wrap">
+              <img
+                src="/images/mabini-seal.jpg"
+                alt="Municipality of Mabini Logo"
+                className="community-news__facebook-logo"
+              />
+            </div>
+
+            <div className="community-news__facebook-info">
+              <span>OFFICIAL FACEBOOK PAGE</span>
+              <strong>Municipality of Mabini Pangasinan</strong>
+            </div>
+
+            <span className="community-news__facebook-status">
+              OFFICIAL
+            </span>
+
+          </div>
+
+          {/* DESCRIPTION */}
+          <div className="community-news__facebook-details">
+            <h3>Stay Updated with Mabini</h3>
+
+            <p>
+              Get the latest announcements, community activities,
+              public advisories, and updates directly from our
+              official Facebook page.
+            </p>
+          </div>
+
+          {/* FACEBOOK LINK */}
+          <a
+            href="https://www.facebook.com/LGU.Mabini.Pangasinan"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="community-news__facebook-button"
+          >
+            <span>Visit Facebook Page</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+
+        </div>
+      </div>
+
     </section>
   );
 }
