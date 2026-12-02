@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 
-const categories = ["Bid Opening", "Notice of Award", "Notice to Proceed"];
+const categories = ["Bid Notice", "Notice of Award", "Notice to Proceed"];
 
 export default function ManageProcurement() {
   const [records, setRecords] = useState([]);
@@ -216,7 +216,7 @@ export default function ManageProcurement() {
       <header className="manage-header">
         <div>
           <h1>Manage Procurement & Bids</h1>
-          <p>Manage Bid Opening, Notice of Award, and Notice to Proceed records.</p>
+          <p>Manage Bid Notice, Notice of Award, and Notice to Proceed records.</p>
         </div>
 
         <Link to="/admin/dashboard" className="back-button">

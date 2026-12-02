@@ -6,10 +6,10 @@ import "./Procurement.css";
 // `category` must match the "category" value saved in the procurement table
 const TABS = [
   {
-    key: "bid-opening",
-    label: "Bid Opening",
-    category: "Bid Opening",
-    description: "Schedules and results of bid openings.",
+    key: "bid-Notice",
+    label: "Bid Notice",
+    category: "Bid Notice",
+    description: "Schedules and results of bid notice.",
   },
   {
     key: "notice-of-award",
