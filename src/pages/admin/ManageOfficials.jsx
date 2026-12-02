@@ -39,6 +39,9 @@ export default function ManageOfficials() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterGroup, setFilterGroup] = useState("");
 
+  // Success notification
+  const [toast, setToast] = useState(null);
+
   async function fetchOfficials() {
     setLoading(true);
 
@@ -76,6 +79,17 @@ export default function ManageOfficials() {
   useEffect(() => {
     fetchOfficials();
   }, []);
+
+  // Automatically hide success notification
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = setTimeout(() => {
+      setToast(null);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const filteredOfficials = officials.filter((official) => {
     const search = searchTerm.toLowerCase();
@@ -157,8 +171,10 @@ export default function ManageOfficials() {
     setSaving(true);
     setError("");
     setMessage("");
+    setToast(null);
 
     try {
+      const wasEditing = Boolean(editingId);
       const imageUrl = await uploadImage();
 
       const record = {
@@ -203,11 +219,14 @@ export default function ManageOfficials() {
 
       if (result.error) throw result.error;
 
-      setMessage(
-        editingId
-          ? "Official updated successfully."
-          : "Official added successfully."
-      );
+      // Show notification with employee name and position
+      setToast({
+        title: wasEditing
+          ? "Employee Updated Successfully!"
+          : "Employee Added Successfully!",
+        name: record.name,
+        position: record.position,
+      });
 
       resetForm();
       await fetchOfficials();
@@ -233,6 +252,7 @@ export default function ManageOfficials() {
     setEditingId(official.id);
     setMessage("");
     setError("");
+    setToast(null);
 
     window.scrollTo({
       top: 0,
@@ -245,6 +265,7 @@ export default function ManageOfficials() {
 
     setError("");
     setMessage("");
+    setToast(null);
 
     const { error } = await supabase
       .from("officials")
@@ -256,7 +277,11 @@ export default function ManageOfficials() {
       return;
     }
 
-    setMessage("Official deleted successfully.");
+    setToast({
+      title: "Employee Deleted Successfully!",
+      name: official.name,
+      position: official.position || "Position not specified",
+    });
 
     await fetchOfficials();
 
@@ -372,6 +397,31 @@ export default function ManageOfficials() {
 
   return (
     <main className="manage-page">
+
+      {/* SUCCESS POP-UP */}
+      {toast && (
+        <div className="official-toast" role="status">
+          <div className="official-toast__icon">
+            ✓
+          </div>
+
+          <div className="official-toast__content">
+            <strong>{toast.title}</strong>
+            <span>{toast.name}</span>
+            <small>{toast.position}</small>
+          </div>
+
+          <button
+            type="button"
+            className="official-toast__close"
+            onClick={() => setToast(null)}
+            aria-label="Close notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <header className="manage-header">
         <div>
           <h1>Manage Municipal Officials</h1>
@@ -575,7 +625,6 @@ export default function ManageOfficials() {
 
                   return (
                     <tr key={official.id}>
-                      {/* Sequential row number */}
                       <td>{index + 1}</td>
 
                       <td>

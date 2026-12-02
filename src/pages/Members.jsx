@@ -10,6 +10,7 @@ export default function Members() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedUnit, setSelectedUnit] = useState("All");
 
   useEffect(() => {
     let active = true;
@@ -17,6 +18,7 @@ export default function Members() {
     async function fetchMembers() {
       setLoading(true);
       setError("");
+      setSelectedUnit("All");
 
       const { data, error } = await supabase
         .from("officials")
@@ -44,6 +46,24 @@ export default function Members() {
     };
   }, [group]);
 
+  // Get unique organizational units from the database records.
+  const organizationalUnits = [
+    ...new Set(
+      rows
+        .map((member) => member.organizational_unit?.trim())
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+
+  // Filter records based on the selected organizational unit.
+  const filteredRows =
+    selectedUnit === "All"
+      ? rows
+      : rows.filter(
+          (member) =>
+            member.organizational_unit?.trim() === selectedUnit
+        );
+
   return (
     <div className="members-page">
       <header className="members-header">
@@ -61,7 +81,37 @@ export default function Members() {
         </div>
 
         <div className="member-toolbar">
-          <h3>Member Records</h3>
+          <div className="member-toolbar__title">
+            <h3>Member Records</h3>
+            <span className="member-count">
+              {loading
+                ? "Loading..."
+                : `${filteredRows.length} ${
+                    filteredRows.length === 1 ? "Member" : "Members"
+                  }`}
+            </span>
+          </div>
+
+          <div className="member-filter">
+            <label htmlFor="organizational-unit">
+              Organizational Unit
+            </label>
+
+            <select
+              id="organizational-unit"
+              value={selectedUnit}
+              onChange={(event) => setSelectedUnit(event.target.value)}
+              disabled={loading || !!error || rows.length === 0}
+            >
+              <option value="All">All Organizational Units</option>
+
+              {organizationalUnits.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="table-wrapper">
@@ -91,8 +141,14 @@ export default function Members() {
                     No member records available yet.
                   </td>
                 </tr>
+              ) : filteredRows.length === 0 ? (
+                <tr>
+                  <td colSpan="3">
+                    No members found in this organizational unit.
+                  </td>
+                </tr>
               ) : (
-                rows.map((member) => (
+                filteredRows.map((member) => (
                   <tr key={member.id}>
                     <td>
                       {member.organizational_unit || "—"}

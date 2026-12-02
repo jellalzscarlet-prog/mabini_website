@@ -1,4 +1,8 @@
-/* Clickable place cards */
+
+/* =========================================
+   FEATURED PLACE CARDS
+========================================= */
+
 .card--button {
   padding: 0;
   border: 1px solid #e3e7de;
@@ -15,7 +19,11 @@
   color: #a18442;
 }
 
-/* Popup: the page stays visible behind a light dim */
+
+/* =========================================
+   MODAL BACKDROP
+========================================= */
+
 .place-modal__backdrop {
   position: fixed;
   inset: 0;
@@ -24,113 +32,406 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(7, 30, 19, 0.45);
+  overflow-y: auto;
+  background: rgba(7, 30, 19, 0.58);
+  backdrop-filter: blur(3px);
   animation: place-fade 0.2s ease;
 }
+
+
+/* =========================================
+   MAIN MODAL
+========================================= */
 
 .place-modal {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: min(820px, 100%);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+  width: min(1000px, 100%);
   max-height: calc(100vh - 40px);
-  overflow: auto;
-  border-radius: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 18px;
   background: #fff;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   animation: place-pop 0.25s ease;
 }
 
+
+/* =========================================
+   PHOTO GALLERY COLUMN
+========================================= */
+
+.place-modal__media {
+  min-width: 0;
+  padding: 16px;
+  background: #f3f5f1;
+}
+
+.place-modal__gallery {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e9eee9;
+}
+
 .place-modal__image {
+  display: block;
   width: 100%;
   height: 100%;
-  min-height: 320px;
   object-fit: cover;
 }
+
+.place-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #718077;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   GALLERY ARROWS
+========================================= */
+
+.place-modal__gallery-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #14583b;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.place-modal__gallery-arrow:hover {
+  background: #14583b;
+  color: #fff;
+}
+
+.place-modal__gallery-arrow.is-prev {
+  left: 12px;
+}
+
+.place-modal__gallery-arrow.is-next {
+  right: 12px;
+}
+
+
+/* PHOTO COUNTER */
+
+.place-modal__image-count {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   THUMBNAIL SECTION - PC
+========================================= */
+
+.place-modal__thumbnail-section {
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.place-modal__thumbnail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+  color: #14583b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.place-modal__thumbnail-heading small {
+  color: #7b877d;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.place-modal__thumbnails {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  max-height: 155px;
+  padding: 2px 3px 7px 2px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #bdcbbd transparent;
+}
+
+.place-modal__thumbnail {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.35 / 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #e5eae5;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: 0.2s ease;
+}
+
+.place-modal__thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.place-modal__thumbnail:hover,
+.place-modal__thumbnail.is-active {
+  border-color: #a18442;
+  opacity: 1;
+}
+
+.place-modal__thumbnail.is-active {
+  box-shadow: 0 0 0 1px #a18442;
+}
+
+
+/* =========================================
+   MODAL CONTENT
+========================================= */
 
 .place-modal__body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 32px 30px 28px;
+  gap: 12px;
+  min-width: 0;
+  padding: 36px 30px 28px;
   border-top: 4px solid #a18442;
 }
 
 .place-modal__eyebrow {
   margin: 0;
+  color: #2f7a4d;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: #2f7a4d;
 }
 
 .place-modal__body h3 {
   margin: 0;
-  font-size: 26px;
-  line-height: 1.2;
   color: #14583b;
+  font-size: 27px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.place-modal__location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #7b713f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.place-modal__location span {
+  font-size: 19px;
 }
 
 .place-modal__description {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
   color: #4a5d52;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
 }
+
+
+/* =========================================
+   VISITOR INFORMATION
+========================================= */
 
 .place-modal__details {
   display: grid;
-  gap: 12px;
+  gap: 13px;
   margin: 8px 0 0;
-  padding: 16px 0 0;
+  padding: 17px 0 0;
   border-top: 1px solid #e3e7de;
 }
 
+.place-modal__details > div {
+  padding-left: 12px;
+  border-left: 3px solid #d6c58e;
+}
+
 .place-modal__details dt {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: #927b37;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .place-modal__details dd {
-  margin: 2px 0 0;
-  font-size: 14px;
+  margin: 4px 0 0;
   color: #26352e;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-.place-modal__done {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 10px 22px;
-  border: 0;
+
+/* =========================================
+   GOOGLE MAPS SECTION
+========================================= */
+
+.place-modal__map-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #e3e7de;
+}
+
+.place-modal__map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.place-modal__map-heading h4 {
+  margin: 5px 0 0;
+  color: #14583b;
+  font-size: 19px;
+}
+
+.place-modal__map-heading > span {
+  font-size: 25px;
+}
+
+.place-modal__map {
+  display: block;
+  width: 100%;
+  height: 210px;
+  border: 1px solid #dce5dc;
+  border-radius: 11px;
+  background: #e9eee9;
+}
+
+.place-modal__map-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 170px;
+  padding: 20px;
+  border: 1px dashed #bdcbbd;
+  border-radius: 11px;
+  background: #f3f6f2;
+  text-align: center;
+}
+
+.place-modal__map-placeholder span {
+  font-size: 30px;
+}
+
+.place-modal__map-placeholder p {
+  margin: 9px 0 4px;
+  color: #14583b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.place-modal__map-placeholder small {
+  color: #718077;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* DIRECTIONS LINK */
+
+.place-modal__directions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #14583b;
   border-radius: 8px;
   background: #14583b;
   color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: 0.2s ease;
 }
 
-.place-modal__done:hover {
+.place-modal__directions:hover {
+  border-color: #0d422b;
   background: #0d422b;
+  color: #fff;
 }
+
+.place-modal__directions span {
+  font-size: 16px;
+}
+
+
+/* =========================================
+   CLOSE BUTTONS
+========================================= */
 
 .place-modal__close {
   position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 2;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 38px;
   height: 38px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: #14583b;
   font-size: 26px;
   line-height: 1;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .place-modal__close:hover {
@@ -138,27 +439,215 @@
   color: #fff;
 }
 
+.place-modal__done {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 11px 23px;
+  border: 0;
+  border-radius: 8px;
+  background: #14583b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.place-modal__done:hover {
+  background: #0d422b;
+}
+
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
 @keyframes place-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes place-pop {
-  from { opacity: 0; transform: translateY(14px) scale(0.97); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (max-width: 700px) {
-  .place-modal {
-    grid-template-columns: 1fr;
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
   }
 
-  .place-modal__image {
-    height: 220px;
-    min-height: 0;
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 850px) {
+  .place-modal {
+    grid-template-columns: 1fr;
+    width: min(650px, 100%);
+  }
+
+  .place-modal__media {
+    padding: 14px;
+  }
+
+  .place-modal__gallery {
+    aspect-ratio: 16 / 10;
+  }
+
+  .place-modal__thumbnails {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-height: 145px;
   }
 
   .place-modal__body {
-    padding: 22px 20px 24px;
+    padding: 25px 24px;
+  }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .place-modal__backdrop {
+    align-items: flex-start;
+    padding: 10px;
+  }
+
+  .place-modal {
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+    border-radius: 13px;
+  }
+
+  .place-modal__media {
+    padding: 10px;
+  }
+
+  .place-modal__gallery {
+    aspect-ratio: 4 / 3;
+    border-radius: 9px;
+  }
+
+  .place-modal__gallery-arrow {
+    width: 35px;
+    height: 35px;
+    font-size: 25px;
+  }
+
+  .place-modal__image-count {
+    right: 9px;
+    bottom: 9px;
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .place-modal__thumbnail-section {
+    margin-top: 11px;
+  }
+
+  .place-modal__thumbnail-heading {
+    margin-bottom: 7px;
+  }
+
+  .place-modal__thumbnails {
+    display: flex;
+    gap: 8px;
+    max-height: none;
+    padding: 2px 2px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  .place-modal__thumbnail {
+    flex: 0 0 72px;
+    width: 72px;
+    aspect-ratio: 1.2 / 1;
+    scroll-snap-align: start;
+  }
+
+  .place-modal__body {
+    gap: 10px;
+    padding: 22px 18px;
+  }
+
+  .place-modal__body h3 {
+    font-size: 23px;
+  }
+
+  .place-modal__description {
+    font-size: 13px;
+  }
+
+  .place-modal__details dd {
+    font-size: 13px;
+  }
+
+  .place-modal__map {
+    height: 190px;
+  }
+
+  .place-modal__done {
+    width: 100%;
+  }
+
+  .place-modal__close {
+    top: 16px;
+    right: 16px;
+    width: 35px;
+    height: 35px;
+  }
+}
+
+
+/* SMALL MOBILE */
+
+@media (max-width: 360px) {
+  .place-modal__backdrop {
+    padding: 6px;
+  }
+
+  .place-modal {
+    max-height: calc(100dvh - 12px);
+  }
+
+  .place-modal__body {
+    padding: 19px 14px;
+  }
+
+  .place-modal__thumbnail {
+    flex-basis: 62px;
+    width: 62px;
+  }
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .place-modal__backdrop,
+  .place-modal {
+    animation: none;
+  }
+
+  .place-modal__gallery-arrow,
+  .place-modal__thumbnail,
+  .place-modal__directions,
+  .place-modal__done {
+    transition: none;
   }
 }

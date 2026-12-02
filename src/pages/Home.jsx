@@ -77,8 +77,15 @@ export default function Home() {
       const formattedPlaces = (data || []).map((item) => ({
         ...item,
         image_url: getPlaceImageUrl(item.image_url || item.img),
+
+        gallery: Array.isArray(item.gallery)
+          ? item.gallery.map(getPlaceImageUrl).filter(Boolean)
+          : [],
+
         bestTime: item.best_time || item.bestTime || "",
         activities: item.activities || "",
+        accessibility: item.accessibility || "",
+        visitor_reminders: item.visitor_reminders || "",
       }));
 
       setPlaces(formattedPlaces);

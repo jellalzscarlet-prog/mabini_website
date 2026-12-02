@@ -5,6 +5,68 @@ import { supabase } from "../../lib/supabaseClient";
 
 const BUCKET = "place-images";
 
+function isValidHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol);
+  } catch {
+    return false;
+  }
+}
+
+function isValidGoogleMapsUrl(value) {
+  if (!value.trim()) return true;
+
+  try {
+    const url = new URL(value);
+
+    return (
+      url.protocol === "https:" &&
+      (
+        url.hostname === "google.com" ||
+        url.hostname.endsWith(".google.com") ||
+        url.hostname === "maps.app.goo.gl" ||
+        url.hostname === "goo.gl"
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getStoragePathFromUrl(value) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    const marker = `/storage/v1/object/public/${BUCKET}/`;
+    const index = url.pathname.indexOf(marker);
+
+    if (index === -1) return null;
+
+    return decodeURIComponent(
+      url.pathname.slice(index + marker.length),
+    );
+  } catch {
+    return null;
+  }
+}
+
+function normalizeGallery(gallery) {
+  if (Array.isArray(gallery)) return gallery.filter(Boolean);
+
+  if (typeof gallery === "string" && gallery.trim()) {
+    try {
+      const parsed = JSON.parse(gallery);
+      if (Array.isArray(parsed)) return parsed.filter(Boolean);
+    } catch {
+      return gallery.split(",").map((item) => item.trim()).filter(Boolean);
+    }
+  }
+
+  return [];
+}
+
 export default function ManagePlaces() {
   const [places, setPlaces] = useState([]);
 
@@ -18,6 +80,16 @@ export default function ManagePlaces() {
   const [imageFile, setImageFile] = useState(null);
   const [imageUrl, setImageUrl] = useState("");
 
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [existingGallery, setExistingGallery] = useState([]);
+
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [googleMapsUrl, setGoogleMapsUrl] = useState("");
+
+  const [accessibility, setAccessibility] = useState("");
+  const [visitorReminders, setVisitorReminders] = useState("");
+
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -28,6 +100,23 @@ export default function ManagePlaces() {
     fetchPlaces();
   }, []);
 
+  async function getAuthenticatedUser() {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error) {
+      throw new Error("Unable to verify login: " + error.message);
+    }
+
+    if (!user) {
+      throw new Error("Please log in before managing featured places.");
+    }
+
+    return user;
+  }
+
   async function fetchPlaces() {
     setLoading(true);
 
@@ -37,7 +126,8 @@ export default function ManagePlaces() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      setMessage(error.message);
+      console.error("Fetch places error:", error);
+      setMessage("Unable to load places: " + error.message);
     } else {
       setPlaces(data || []);
     }
@@ -48,7 +138,7 @@ export default function ManagePlaces() {
   const filteredPlaces = places.filter((item) =>
     (item.title || "")
       .toLowerCase()
-      .includes(searchTerm.toLowerCase())
+      .includes(searchTerm.toLowerCase()),
   );
 
   function resetForm() {
@@ -62,11 +152,24 @@ export default function ManagePlaces() {
     setImageFile(null);
     setImageUrl("");
 
+    setGalleryFiles([]);
+    setExistingGallery([]);
+
+    setLatitude("");
+    setLongitude("");
+    setGoogleMapsUrl("");
+
+    setAccessibility("");
+    setVisitorReminders("");
+
     setEditingId(null);
+    setMessage("");
 
-    const input = document.getElementById("place-image");
+    const coverInput = document.getElementById("place-image");
+    const galleryInput = document.getElementById("place-gallery");
 
-    if (input) input.value = "";
+    if (coverInput) coverInput.value = "";
+    if (galleryInput) galleryInput.value = "";
   }
 
   function editPlace(item) {
@@ -78,9 +181,29 @@ export default function ManagePlaces() {
     setBestTime(item.best_time || "");
     setActivities(item.activities || "");
 
+    // Preserve the existing cover image when editing.
     setImageMethod("url");
     setImageFile(null);
     setImageUrl(item.image_url || "");
+
+    setExistingGallery(normalizeGallery(item.gallery));
+    setGalleryFiles([]);
+
+    setLatitude(
+      item.latitude !== null && item.latitude !== undefined
+        ? String(item.latitude)
+        : "",
+    );
+
+    setLongitude(
+      item.longitude !== null && item.longitude !== undefined
+        ? String(item.longitude)
+        : "",
+    );
+
+    setGoogleMapsUrl(item.google_maps_url || "");
+    setAccessibility(item.accessibility || "");
+    setVisitorReminders(item.visitor_reminders || "");
 
     setMessage("");
 
@@ -93,7 +216,12 @@ export default function ManagePlaces() {
   async function uploadImage(file) {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
 
-    const path = `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+    const uniqueId =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const path = `${Date.now()}-${uniqueId}-${safeName}`;
 
     const { error } = await supabase.storage
       .from(BUCKET)
@@ -114,60 +242,123 @@ export default function ManagePlaces() {
     };
   }
 
+  async function uploadGallery(files, uploadedPaths) {
+    const urls = [];
+
+    for (const file of files) {
+      const uploaded = await uploadImage(file);
+
+      uploadedPaths.push(uploaded.storage_path);
+      urls.push(uploaded.image_url);
+    }
+
+    return urls;
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (saving) return;
+
+    setMessage("");
+
+    try {
+      await getAuthenticatedUser();
+    } catch (error) {
+      setMessage(error.message);
+      return;
+    }
 
     if (!title.trim()) {
       setMessage("Please enter a place name.");
       return;
     }
 
-    if (imageMethod === "upload" && !imageFile && !imageUrl) {
-      setMessage("Please select a photo or enter an image URL.");
+    const existing = places.find((item) => item.id === editingId);
+
+    if (
+      imageMethod === "upload" &&
+      !imageFile &&
+      !existing?.image_url
+    ) {
+      setMessage("Please select a cover photo.");
       return;
     }
 
     if (imageMethod === "url" && !imageUrl.trim()) {
-      setMessage("Please enter the image URL.");
+      setMessage("Please enter the cover photo URL.");
+      return;
+    }
+
+    if (
+      imageMethod === "url" &&
+      !isValidHttpUrl(imageUrl.trim())
+    ) {
+      setMessage("Please enter a valid HTTP or HTTPS image URL.");
+      return;
+    }
+
+    if (!isValidGoogleMapsUrl(googleMapsUrl)) {
+      setMessage("Please enter a valid Google Maps URL.");
+      return;
+    }
+
+    const lat = latitude.trim() === "" ? null : Number(latitude);
+    const lng = longitude.trim() === "" ? null : Number(longitude);
+
+    if (
+      (lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) ||
+      (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180))
+    ) {
+      setMessage("Please enter valid latitude and longitude values.");
+      return;
+    }
+
+    if ((lat === null) !== (lng === null)) {
+      setMessage(
+        "Please enter both latitude and longitude, or leave both empty.",
+      );
       return;
     }
 
     setSaving(true);
-    setMessage("");
 
-    let uploadedPath = null;
+    const newlyUploadedPaths = [];
 
     try {
-      let finalImageUrl = imageUrl || null;
-      let finalStoragePath = null;
+      let finalImageUrl = existing?.image_url || null;
+      let finalStoragePath = existing?.storage_path || null;
 
+      // COVER PHOTO
       if (imageMethod === "upload" && imageFile) {
         const uploaded = await uploadImage(imageFile);
 
+        newlyUploadedPaths.push(uploaded.storage_path);
+
         finalImageUrl = uploaded.image_url;
         finalStoragePath = uploaded.storage_path;
-        uploadedPath = uploaded.storage_path;
       } else if (imageMethod === "url") {
-        let parsed;
+        const nextUrl = imageUrl.trim();
 
-        try {
-          parsed = new URL(imageUrl.trim());
-        } catch {
-          throw new Error("Please enter a valid image URL.");
+        if (nextUrl !== existing?.image_url) {
+          finalStoragePath = null;
         }
 
-        if (!["http:", "https:"].includes(parsed.protocol)) {
-          throw new Error("Only HTTP and HTTPS image URLs are allowed.");
-        }
-
-        finalImageUrl = imageUrl.trim();
-      } else if (editingId !== null) {
-        const existing = places.find((item) => item.id === editingId);
-
-        finalImageUrl = existing?.image_url || null;
-        finalStoragePath = existing?.storage_path || null;
+        finalImageUrl = nextUrl;
       }
 
+      // GALLERY PHOTOS
+      const uploadedGalleryUrls = await uploadGallery(
+        galleryFiles,
+        newlyUploadedPaths,
+      );
+
+      const finalGallery = [
+        ...existingGallery,
+        ...uploadedGalleryUrls,
+      ];
+
+      // DATABASE DATA
       const placeData = {
         title: title.trim(),
         description: description.trim(),
@@ -176,64 +367,104 @@ export default function ManagePlaces() {
         activities: activities.trim(),
         image_url: finalImageUrl,
         storage_path: finalStoragePath,
+        gallery: finalGallery,
+        latitude: lat,
+        longitude: lng,
+        google_maps_url: googleMapsUrl.trim() || null,
+        accessibility: accessibility.trim(),
+        visitor_reminders: visitorReminders.trim(),
       };
 
-      let oldStoragePath = null;
-
+      // UPDATE OR INSERT
       if (editingId !== null) {
-        const existing = places.find((item) => item.id === editingId);
+        console.log("Updating place ID:", editingId);
 
-        oldStoragePath = existing?.storage_path || null;
-
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("places")
           .update(placeData)
-          .eq("id", editingId);
+          .eq("id", editingId)
+          .select();
 
-        if (error) throw error;
+        console.log("Database update result:", data);
+        console.log("Database update error:", error);
 
+        if (error) {
+          throw new Error("DATABASE UPDATE: " + error.message);
+        }
+
+        if (!data || data.length === 0) {
+          throw new Error(
+            "No place was updated. Check your SELECT and UPDATE policies.",
+          );
+        }
       } else {
         const { error } = await supabase
           .from("places")
           .insert([placeData]);
 
-        if (error) throw error;
+        if (error) {
+          throw new Error("DATABASE INSERT: " + error.message);
+        }
       }
 
-      // Remove the old uploaded image only after a successful update.
+      // REMOVE REPLACED COVER PHOTO
       if (
         editingId !== null &&
-        oldStoragePath &&
-        oldStoragePath !== finalStoragePath
+        existing?.storage_path &&
+        existing.storage_path !== finalStoragePath
       ) {
         const { error } = await supabase.storage
           .from(BUCKET)
-          .remove([oldStoragePath]);
+          .remove([existing.storage_path]);
 
         if (error) {
-          console.error("Old image cleanup failed:", error.message);
+          console.error("Old cover cleanup:", error.message);
+        }
+      }
+
+      // REMOVE GALLERY PHOTOS REMOVED FROM THE FORM
+      if (editingId !== null) {
+        const oldGallery = normalizeGallery(existing?.gallery);
+
+        const removedPaths = oldGallery
+          .filter((url) => !finalGallery.includes(url))
+          .map(getStoragePathFromUrl)
+          .filter(Boolean);
+
+        if (removedPaths.length > 0) {
+          const { error } = await supabase.storage
+            .from(BUCKET)
+            .remove([...new Set(removedPaths)]);
+
+          if (error) {
+            console.error("Gallery cleanup:", error.message);
+          }
         }
       }
 
       setMessage(
         editingId !== null
           ? "Featured place updated successfully!"
-          : "Featured place added successfully!"
+          : "Featured place added successfully!",
       );
 
       resetForm();
       await fetchPlaces();
-
     } catch (error) {
-      // Clean up a newly uploaded image if the database save failed.
-      if (uploadedPath) {
-        await supabase.storage
+      console.error("SAVE PLACE ERROR:", error);
+
+      // Remove newly uploaded files if saving failed.
+      if (newlyUploadedPaths.length > 0) {
+        const { error: cleanupError } = await supabase.storage
           .from(BUCKET)
-          .remove([uploadedPath]);
+          .remove([...new Set(newlyUploadedPaths)]);
+
+        if (cleanupError) {
+          console.error("Upload cleanup:", cleanupError.message);
+        }
       }
 
       setMessage("Error: " + error.message);
-
     } finally {
       setSaving(false);
     }
@@ -241,50 +472,76 @@ export default function ManagePlaces() {
 
   async function deletePlace(id) {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this featured place?"
+      "Are you sure you want to delete this featured place?",
     );
 
     if (!confirmed) return;
 
-    const item = places.find((place) => place.id === id);
+    try {
+      await getAuthenticatedUser();
 
-    const { error } = await supabase
-      .from("places")
-      .delete()
-      .eq("id", id);
+      const item = places.find((place) => place.id === id);
 
-    if (error) {
-      setMessage("Error deleting place: " + error.message);
-      return;
-    }
+      const { error } = await supabase
+        .from("places")
+        .delete()
+        .eq("id", id);
 
-    if (item?.storage_path) {
-      const { error: storageError } = await supabase.storage
-        .from(BUCKET)
-        .remove([item.storage_path]);
+      if (error) throw error;
 
-      if (storageError) {
-        console.error("Image cleanup failed:", storageError.message);
+      // Clean up cover and gallery files after successful deletion.
+      const paths = [
+        item?.storage_path,
+        ...normalizeGallery(item?.gallery).map(getStoragePathFromUrl),
+      ].filter(Boolean);
+
+      if (paths.length > 0) {
+        const { error: storageError } = await supabase.storage
+          .from(BUCKET)
+          .remove([...new Set(paths)]);
+
+        if (storageError) {
+          console.error("Image cleanup:", storageError.message);
+        }
       }
+
+      if (editingId === id) {
+        resetForm();
+      }
+
+      setMessage("Featured place deleted successfully!");
+
+      await fetchPlaces();
+    } catch (error) {
+      console.error("DELETE PLACE ERROR:", error);
+      setMessage("Error deleting place: " + error.message);
     }
+  }
 
-    if (editingId === id) {
-      resetForm();
-    }
+  function removeGalleryImage(index) {
+    setExistingGallery((previous) =>
+      previous.filter((_, i) => i !== index),
+    );
+  }
 
-    setMessage("Featured place deleted successfully!");
+  function removeNewGalleryImage(index) {
+    setGalleryFiles((previous) =>
+      previous.filter((_, i) => i !== index),
+    );
 
-    await fetchPlaces();
+    const input = document.getElementById("place-gallery");
+    if (input) input.value = "";
   }
 
   return (
     <main className="manage-page">
-
       {/* HEADER */}
       <header className="manage-header">
         <div>
           <h1>Featured Places</h1>
-          <p>Manage tourist destinations and featured places in Mabini.</p>
+          <p>
+            Manage tourist destinations and featured places in Mabini.
+          </p>
         </div>
 
         <Link to="/admin/dashboard" className="back-button">
@@ -295,11 +552,12 @@ export default function ManagePlaces() {
       {/* ADD / EDIT FORM */}
       <section className="manage-form-section">
         <h2>
-          {editingId !== null ? "Edit Featured Place" : "Add New Featured Place"}
+          {editingId !== null
+            ? "Edit Featured Place"
+            : "Add New Featured Place"}
         </h2>
 
         <form onSubmit={handleSubmit} className="manage-form">
-
           <label>Place Name</label>
           <input
             type="text"
@@ -383,13 +641,25 @@ export default function ManagePlaces() {
               {imageFile && (
                 <>
                   <p>{imageFile.name}</p>
-
                   <img
                     src={URL.createObjectURL(imageFile)}
-                    alt="Place preview"
+                    alt="Cover preview"
                     className="news-preview"
                   />
                 </>
+              )}
+
+              {!imageFile && editingId !== null && imageUrl && (
+                <div>
+                  <p className="form-hint">
+                    Existing cover photo will be kept if you do not select another.
+                  </p>
+                  <img
+                    src={imageUrl}
+                    alt="Current cover"
+                    className="news-preview"
+                  />
+                </div>
               )}
             </>
           ) : (
@@ -406,13 +676,130 @@ export default function ManagePlaces() {
               {imageUrl && (
                 <img
                   src={imageUrl}
-                  alt="Place preview"
+                  alt="Cover preview"
                   className="news-preview"
                 />
               )}
             </>
           )}
 
+          <hr />
+
+          {/* GALLERY */}
+          <h3>Destination Photo Gallery</h3>
+
+          <p className="form-hint">
+            Add multiple photos to display in the destination details.
+          </p>
+
+          {existingGallery.length > 0 && (
+            <>
+              <label>Existing Gallery Photos</label>
+
+              <div className="place-gallery-admin">
+                {existingGallery.map((url, index) => (
+                  <div className="place-gallery-admin-item" key={url}>
+                    <img src={url} alt={`Gallery ${index + 1}`} />
+                    <button
+                      type="button"
+                      onClick={() => removeGalleryImage(index)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          <label>Add Gallery Photos</label>
+
+          <input
+            id="place-gallery"
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) =>
+              setGalleryFiles(Array.from(e.target.files || []))
+            }
+          />
+
+          {galleryFiles.length > 0 && (
+            <div className="place-gallery-admin">
+              {galleryFiles.map((file, index) => (
+                <div className="place-gallery-admin-item" key={`${file.name}-${index}`}>
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={file.name}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeNewGalleryImage(index)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <hr />
+
+          {/* MAP DETAILS */}
+          <h3>Location & Google Maps</h3>
+
+          <label>Latitude</label>
+          <input
+            type="number"
+            step="any"
+            value={latitude}
+            onChange={(e) => setLatitude(e.target.value)}
+            placeholder="Example: 16.069"
+          />
+
+          <label>Longitude</label>
+          <input
+            type="number"
+            step="any"
+            value={longitude}
+            onChange={(e) => setLongitude(e.target.value)}
+            placeholder="Example: 119.858"
+          />
+
+          <label>Google Maps Link</label>
+          <input
+            type="url"
+            value={googleMapsUrl}
+            onChange={(e) => setGoogleMapsUrl(e.target.value)}
+            placeholder="https://maps.google.com/..."
+          />
+
+          <p className="form-hint">
+            Enter both coordinates if you want to display an embedded map.
+          </p>
+
+          <hr />
+
+          {/* VISITOR INFORMATION */}
+          <h3>Visitor Information</h3>
+
+          <label>Accessibility</label>
+          <textarea
+            value={accessibility}
+            onChange={(e) => setAccessibility(e.target.value)}
+            placeholder="Describe road access, transportation, or available facilities."
+            rows="3"
+          />
+
+          <label>Visitor Reminders</label>
+          <textarea
+            value={visitorReminders}
+            onChange={(e) => setVisitorReminders(e.target.value)}
+            placeholder="Enter reminders, safety guidelines, or things visitors should bring."
+            rows="3"
+          />
+
+          {/* FORM ACTIONS */}
           <div className="form-actions">
             <button type="submit" disabled={saving}>
               {saving
@@ -427,6 +814,7 @@ export default function ManagePlaces() {
                 type="button"
                 className="cancel-button"
                 onClick={resetForm}
+                disabled={saving}
               >
                 Cancel
               </button>
@@ -435,13 +823,14 @@ export default function ManagePlaces() {
         </form>
 
         {message && (
-          <p className="manage-message">{message}</p>
+          <p className="manage-message" role="status">
+            {message}
+          </p>
         )}
       </section>
 
       {/* EXISTING PLACES */}
       <section className="officials-admin-list">
-
         <div className="officials-table-header">
           <div>
             <h2>Existing Featured Places</h2>
@@ -469,7 +858,6 @@ export default function ManagePlaces() {
         ) : (
           <div className="officials-table-wrapper">
             <table className="officials-table">
-
               <thead>
                 <tr>
                   <th>ID</th>
@@ -485,7 +873,6 @@ export default function ManagePlaces() {
               <tbody>
                 {filteredPlaces.map((item) => (
                   <tr key={item.id}>
-
                     <td>{item.id}</td>
 
                     <td>
@@ -507,9 +894,7 @@ export default function ManagePlaces() {
                     </td>
 
                     <td>{item.location || "—"}</td>
-
                     <td>{item.best_time || "—"}</td>
-
                     <td>{item.activities || "—"}</td>
 
                     <td>
@@ -530,16 +915,13 @@ export default function ManagePlaces() {
                         </button>
                       </div>
                     </td>
-
                   </tr>
                 ))}
               </tbody>
-
             </table>
           </div>
         )}
       </section>
-
     </main>
   );
 }
