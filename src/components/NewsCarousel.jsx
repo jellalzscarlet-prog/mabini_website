@@ -163,13 +163,6 @@ export default function NewsCarousel() {
               <div className="community-news__shade" aria-hidden="true" />
 
               <div className="community-news__content">
-                <p className="community-news__eyebrow">
-                  MUNICIPALITY OF MABINI, PANGASINAN
-                </p>
-
-                <span className="community-news__tag">
-                  NEWS &amp; COMMUNITY EVENTS
-                </span>
 
                 <h3 className="community-news__headline">
                   {slide.title}
