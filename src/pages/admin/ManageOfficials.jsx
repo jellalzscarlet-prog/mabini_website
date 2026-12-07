@@ -44,17 +44,37 @@ export default function ManageOfficials() {
 
   async function fetchOfficials() {
     setLoading(true);
+    setError("");
 
-    const { data, error } = await supabase
-      .from("officials")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true });
+    try {
+      // Supabase limits the number of rows returned by a single request.
+      // Fetch in batches so records beyond the first 1,000 are also loaded.
+      const batchSize = 1000;
+      let allData = [];
+      let from = 0;
 
-    if (error) {
-      setError(error.message);
-    } else {
-      const sortedData = [...(data || [])].sort((a, b) => {
+      while (true) {
+        const to = from + batchSize - 1;
+
+        const { data, error: fetchError } = await supabase
+          .from("officials")
+          .select("*")
+          .order("sort_order", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to);
+
+        if (fetchError) throw fetchError;
+
+        const batch = data || [];
+        allData = allData.concat(batch);
+
+        // A shorter batch means there are no more records to fetch.
+        if (batch.length < batchSize) break;
+
+        from += batchSize;
+      }
+
+      const sortedData = [...allData].sort((a, b) => {
         const groupA = groups.indexOf(a.group_name);
         const groupB = groups.indexOf(b.group_name);
 
@@ -65,15 +85,16 @@ export default function ManageOfficials() {
           );
         }
 
-        return (
-          (a.sort_order ?? a.id) - (b.sort_order ?? b.id)
-        );
+        return (a.sort_order ?? a.id) - (b.sort_order ?? b.id);
       });
 
       setOfficials(sortedData);
+    } catch (err) {
+      setError(err.message || "Unable to load officials.");
+      setOfficials([]);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   useEffect(() => {
