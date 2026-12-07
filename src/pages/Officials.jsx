@@ -1,16 +1,16 @@
-
 import { Link } from "react-router-dom";
 
 const groups = [
   ["Municipal Mayor", "Mayor.jpg", "/mayor"],
   ["Municipal Vice Mayor", "ViceMayor.jpg", "/vice-mayor"],
-  ["Municipal Employees", "mabini-seal.jpg"],
-  ["Barangay Officials", "barangay.png"],
-  ["SK Officials (Sangguniang Kabataan)", "SK.jpg"],
-  ["Department of Education (DepEd) Officials", "deped.png"],
-  ["Philippine National Police (PNP) Officials", "pnp.png"],
-  ["MFS (Mabini Fire Station) Officials", "mbp.png"],
-  ["Job Order (JO) Officials", "jo.jpg"],
+  ["Municipal Councilors", "councilors.jpg", "/councilors"],
+  ["Municipal Employees", "mabini-seal.jpg", "/employees"],
+  ["Barangay Officials", "barangay.png", "/barangay"],
+  ["SK Officials (Sangguniang Kabataan)", "SK.jpg", "/sk"],
+  ["Department of Education (DepEd) Officials", "deped.png", "/deped"],
+  ["Philippine National Police (PNP) Officials", "pnp.png", "/pnp"],
+  ["MFS (Mabini Fire Station) Officials", "mbp.png", "/mfs"],
+  ["Job Order (JO) Officials", "jo.jpg", "/jo"],
 ];
 
 export default function Officials() {
@@ -24,14 +24,12 @@ export default function Officials() {
         </p>
       </div>
 
-      {/* Mayor and Vice Mayor */}
       <div className="officials-leadership">
         {groups.slice(0, 2).map(([title, img, to]) => (
           <Link to={to} className="leadership-card" key={title}>
             <div className="leadership-image">
               <img src={`/images/${img}`} alt={title} />
             </div>
-
             <div className="leadership-info">
               <span>LOCAL GOVERNMENT</span>
               <h3>{title}</h3>
@@ -40,7 +38,6 @@ export default function Officials() {
         ))}
       </div>
 
-      {/* Other government groups */}
       <div className="cards officials-grid">
         {groups.slice(2).map(([title, img]) => (
           <Link
@@ -56,7 +53,6 @@ export default function Officials() {
                 loading="lazy"
               />
             </div>
-
             <div className="card-body officials-card-body">
               <h3>{title}</h3>
             </div>

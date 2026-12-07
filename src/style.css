@@ -829,28 +829,65 @@ section[id] {
   text-align: center;
 }
 
+
 /* =========================
-   MEMBERS PAGE
+   MEMBERS PAGE — PROFILE CARDS
 ========================= */
 
 .members-page {
+  min-height: 100vh;
   padding: 30px 6%;
+  padding-bottom: 56px;
+  background: #f5f1e7;
 }
 
 .members-header {
   text-align: center;
+  padding: 30px 20px;
+  margin-bottom: 24px;
 }
 
 .members-header h1 {
   color: #14583b;
+  margin: 16px 0 6px;
+}
+
+.members-header p {
+  color: #657269;
+  margin: 0;
+}
+
+.members-header .back-button {
+  display: inline-block;
+  color: #14583b;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.members-header .back-button:hover {
+  color: #a18442;
 }
 
 .members-container {
-  background: #fff;
-  padding: 24px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: transparent;
+  padding: 0;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
 }
+
+.department-header {
+  margin-bottom: 20px;
+}
+
+.department-header h2 {
+  color: #14583b;
+  margin: 0;
+}
+
+/* TOOLBAR */
 
 .member-toolbar {
   display: flex;
@@ -858,132 +895,215 @@ section[id] {
   justify-content: space-between;
   gap: 15px;
   flex-wrap: wrap;
+  background: #fff;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  border: 1px solid #e5e4dc;
+  border-radius: 12px;
 }
 
-.toolbar-buttons {
+.member-toolbar__title {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.toolbar-buttons button {
-  border: 0;
-  border-radius: 5px;
-  background: #14583b;
-  color: #fff;
-  padding: 10px 15px;
-  cursor: pointer;
+.member-toolbar__title h3 {
+  margin: 0;
+  color: #26352e;
 }
 
-.table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin-top: 20px;
-}
-
-th,
-td {
-  border: 1px solid #ddd;
-  padding: 10px;
-  text-align: left;
-}
-
-th {
-  background: #e9f0e9;
-}
-
-td input {
-  width: 100%;
-  border: 1px solid #ddd;
-  padding: 8px;
-}
-
-.save-status {
-  color: #28703b;
+.member-count {
+  background: #eef4ee;
+  color: #14583b;
+  padding: 5px 10px;
+  border-radius: 20px;
   font-size: 13px;
+  font-weight: 700;
 }
 
-/* =========================
-   FOOTER
-========================= */
-
-footer {
-  text-align: center;
-  padding: 24px;
-  background: #163a29;
-  color: #fff;
-  font-size: 13px;
-}
-
-footer p {
-  margin: 3px;
-}
-
-/* =========================
-   ADMIN LOGIN
-========================= */
-
-.admin-login-page {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f5f1e7;
-  padding: 20px;
-}
-
-.admin-login-card {
-  background: white;
-  width: 100%;
-  max-width: 420px;
-  padding: 35px;
-  border-radius: 12px;
-  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
-}
-
-.admin-login-card h1 {
-  color: #12613f;
-  margin-bottom: 5px;
-}
-
-.admin-login-card form {
+.member-filter {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 25px;
+  gap: 6px;
+  min-width: 240px;
 }
 
-.admin-login-card input {
+.member-filter label {
+  color: #4b5c52;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.member-filter select {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font-size: 15px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d5ddd5;
+  border-radius: 7px;
+  background: #fff;
+  color: #26352e;
+  font-size: 14px;
 }
 
-.admin-login-card button,
-.admin-header button {
-  background: #12613f;
-  color: white;
-  border: none;
-  padding: 12px;
-  border-radius: 6px;
-  cursor: pointer;
+/* CARD GRID */
+
+.members-card-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(220px, 1fr)
+  );
+  gap: 22px;
+  align-items: stretch;
 }
 
-.admin-login-card button:hover,
-.admin-header button:hover {
-  background: #0d422b;
+/* MEMBER CARD */
+
+.member-profile-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e4e5dd;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(20, 55, 38, 0.07);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.admin-error {
-  color: #c62828;
+.member-profile-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 22px rgba(20, 55, 38, 0.13);
 }
+
+/* MEMBER PHOTO */
+
+.member-profile-card__photo {
+  width: 100%;
+  height: 250px;
+  overflow: hidden;
+  background: #edf1eb;
+}
+
+.member-profile-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.member-profile-card__placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: #718077;
+  font-size: 13px;
+  background: #edf2ec;
+}
+
+/* MEMBER DETAILS */
+
+.member-profile-card__body {
+  padding: 16px 14px 20px;
+  text-align: center;
+}
+
+.member-profile-card__unit {
+  margin: 0 0 7px;
+  color: #a18442;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.member-profile-card__body h3 {
+  margin: 0;
+  color: #14583b;
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.member-profile-card__position {
+  margin: 7px 0 0;
+  color: #657269;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* LOADING AND EMPTY STATES */
+
+.members-message {
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e5e4dc;
+  border-radius: 12px;
+  color: #536258;
+  text-align: center;
+}
+
+.members-message--error {
+  color: #a12f2f;
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+  .members-page {
+    padding: 20px 14px 40px;
+  }
+
+  .members-header {
+    padding: 24px 12px;
+  }
+
+  .member-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .member-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .members-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .member-profile-card__photo {
+    height: 190px;
+  }
+
+  .member-profile-card__body {
+    padding: 12px 9px 14px;
+  }
+
+  .member-profile-card__body h3 {
+    font-size: 14px;
+  }
+
+  .member-profile-card__position {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .members-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .member-profile-card__photo {
+    height: 250px;
+  }
+}
+
 
 /* =========================
    ADMIN DASHBOARD

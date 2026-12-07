@@ -13,6 +13,7 @@ const groups = [
   "Philippine National Police (PNP) Officials",
   "MFS (Mabini Fire Station) Officials",
   "Job Order (JO) Officials",
+  "Municipal Councilors",
 ];
 
 const emptyForm = {

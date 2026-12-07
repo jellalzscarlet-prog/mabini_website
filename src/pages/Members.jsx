@@ -1,7 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+
+const PAGE_SIZE = 1000;
 
 export default function Members() {
   const [params] = useSearchParams();
@@ -20,23 +21,37 @@ export default function Members() {
       setError("");
       setSelectedUnit("All");
 
-      const { data, error } = await supabase
-        .from("officials")
-        .select("*")
-        .eq("group_name", group)
-        .order("sort_order", { ascending: true })
-        .order("id", { ascending: true });
+      try {
+        let allRows = [];
+        let from = 0;
 
-      if (!active) return;
+        while (true) {
+          const { data, error: fetchError } = await supabase
+            .from("officials")
+            .select("*")
+            .eq("group_name", group)
+            .order("sort_order", { ascending: true })
+            .order("id", { ascending: true })
+            .range(from, from + PAGE_SIZE - 1);
 
-      if (error) {
-        setError(error.message);
-        setRows([]);
-      } else {
-        setRows(data || []);
+          if (fetchError) throw fetchError;
+
+          allRows = allRows.concat(data || []);
+
+          if (!data || data.length < PAGE_SIZE) break;
+
+          from += PAGE_SIZE;
+        }
+
+        if (active) setRows(allRows);
+      } catch (fetchError) {
+        if (active) {
+          setError(fetchError.message || "Unable to load members.");
+          setRows([]);
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-
-      setLoading(false);
     }
 
     fetchMembers();
@@ -46,7 +61,6 @@ export default function Members() {
     };
   }, [group]);
 
-  // Get unique organizational units from the database records.
   const organizationalUnits = [
     ...new Set(
       rows
@@ -55,7 +69,6 @@ export default function Members() {
     ),
   ].sort((a, b) => a.localeCompare(b));
 
-  // Filter records based on the selected organizational unit.
   const filteredRows =
     selectedUnit === "All"
       ? rows
@@ -83,11 +96,14 @@ export default function Members() {
         <div className="member-toolbar">
           <div className="member-toolbar__title">
             <h3>Member Records</h3>
+
             <span className="member-count">
               {loading
                 ? "Loading..."
                 : `${filteredRows.length} ${
-                    filteredRows.length === 1 ? "Member" : "Members"
+                    filteredRows.length === 1
+                      ? "Member"
+                      : "Members"
                   }`}
             </span>
           </div>
@@ -100,10 +116,14 @@ export default function Members() {
             <select
               id="organizational-unit"
               value={selectedUnit}
-              onChange={(event) => setSelectedUnit(event.target.value)}
+              onChange={(event) =>
+                setSelectedUnit(event.target.value)
+              }
               disabled={loading || !!error || rows.length === 0}
             >
-              <option value="All">All Organizational Units</option>
+              <option value="All">
+                All Organizational Units
+              </option>
 
               {organizationalUnits.map((unit) => (
                 <option key={unit} value={unit}>
@@ -114,53 +134,62 @@ export default function Members() {
           </div>
         </div>
 
-        <div className="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Organizational Unit</th>
-                <th>Position Title</th>
-                <th>Name</th>
-              </tr>
-            </thead>
+        {loading ? (
+          <div className="members-message">
+            Loading members...
+          </div>
+        ) : error ? (
+          <div className="members-message members-message--error">
+            Unable to load members: {error}
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="members-message">
+            No member records available yet.
+          </div>
+        ) : filteredRows.length === 0 ? (
+          <div className="members-message">
+            No members found in this organizational unit.
+          </div>
+        ) : (
+          <div className="members-card-grid">
+            {filteredRows.map((member) => (
+              <article
+                className="member-profile-card"
+                key={member.id}
+              >
+                <div className="member-profile-card__photo">
+                  {member.image_url ? (
+                    <img
+                      src={member.image_url}
+                      alt={member.name || "Official profile"}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="member-profile-card__placeholder">
+                      No photo available
+                    </div>
+                  )}
+                </div>
 
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan="3">Loading members...</td>
-                </tr>
-              ) : error ? (
-                <tr>
-                  <td colSpan="3">
-                    Unable to load members: {error}
-                  </td>
-                </tr>
-              ) : rows.length === 0 ? (
-                <tr>
-                  <td colSpan="3">
-                    No member records available yet.
-                  </td>
-                </tr>
-              ) : filteredRows.length === 0 ? (
-                <tr>
-                  <td colSpan="3">
-                    No members found in this organizational unit.
-                  </td>
-                </tr>
-              ) : (
-                filteredRows.map((member) => (
-                  <tr key={member.id}>
-                    <td>
-                      {member.organizational_unit || "—"}
-                    </td>
-                    <td>{member.position || "—"}</td>
-                    <td>{member.name || "—"}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                <div className="member-profile-card__body">
+                  {member.organizational_unit && (
+                    <p className="member-profile-card__unit">
+                      {member.organizational_unit}
+                    </p>
+                  )}
+
+                  <h3>
+                    {member.name || "Unnamed official"}
+                  </h3>
+
+                  <p className="member-profile-card__position">
+                    {member.position || "Position not specified"}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
