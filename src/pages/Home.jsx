@@ -267,8 +267,9 @@ export default function Home() {
         </div>
 
         <p className="note centered">
-          Sample service descriptions only. Add verified requirements, office
-          details, and official contact information before publishing.
+          Civil Registry, Business Permits, and Health Services online services are soon to be available. For more
+          information, please visit the Municipal Hall or contact the respective
+          offices.
         </p>
       </section>
     </main>
