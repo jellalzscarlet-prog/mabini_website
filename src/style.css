@@ -1409,6 +1409,52 @@ section[id] {
 }
 
 /* =========================
+   PROCUREMENT ADMIN PDF
+========================= */
+
+.procurement-admin-pdf-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.procurement-admin-pdf-actions a {
+  color: #14583b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.procurement-admin-download {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #14583b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.procurement-admin-download:hover:not(:disabled) {
+  background: #0b3825;
+}
+
+.procurement-admin-download:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 640px) {
+  .procurement-admin-pdf-actions {
+    align-items: flex-start;
+  }
+}
+
+
+/* =========================
    MUNICIPAL OFFICIALS CARDS
 ========================= */
 

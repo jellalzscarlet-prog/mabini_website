@@ -1,12 +1,13 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import { downloadProcurementPdf } from "../lib/procurementPdf";
 import "./Procurement.css";
 
-// `category` must match the "category" value saved in the procurement table
 const TABS = [
   {
-    key: "bid-Notice",
+    key: "bid-notice",
     label: "Bid Notice",
     category: "Bid Notice",
     description: "Schedules and results of bid notice.",
@@ -23,6 +24,12 @@ const TABS = [
     category: "Notice to Proceed",
     description: "Projects cleared to start work.",
   },
+  {
+    key: "contract",
+    label: "Contract",
+    category: "Contract",
+    description: "Contracts and agreements for awarded municipal projects.",
+  },
 ];
 
 function formatDate(date) {
@@ -35,15 +42,26 @@ function formatDate(date) {
   });
 }
 
+function makeFileName(title) {
+  const safeTitle = (title || "Procurement")
+    .replace(/[^a-zA-Z0-9-_ ]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+
+  return `${safeTitle || "Procurement"}-Mabini.pdf`;
+}
+
 export default function Procurement() {
   const [searchParams, setSearchParams] = useSearchParams();
+
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [year, setYear] = useState("all");
+  const [downloadingId, setDownloadingId] = useState(null);
+  const [downloadError, setDownloadError] = useState("");
 
-  // The open tab lives in the URL (?tab=notice-of-award) so it can be shared
   const activeTab =
     TABS.find((tab) => tab.key === searchParams.get("tab")) || TABS[0];
 
@@ -84,34 +102,41 @@ export default function Procurement() {
 
   const counts = useMemo(() => {
     const result = {};
+
     TABS.forEach((tab) => {
       result[tab.key] = records.filter(
         (record) => record.category === tab.category
       ).length;
     });
+
     return result;
   }, [records]);
 
   const tabRecords = useMemo(
-    () => records.filter((record) => record.category === activeTab.category),
+    () => records.filter(
+      (record) => record.category === activeTab.category
+    ),
     [records, activeTab]
   );
 
   const years = useMemo(() => {
-    const set = new Set(
+    const availableYears = new Set(
       tabRecords
         .map((record) => record.project_date?.slice(0, 4))
         .filter(Boolean)
     );
-    return [...set].sort((a, b) => b - a);
+
+    return [...availableYears].sort((a, b) => b - a);
   }, [tabRecords]);
 
   const visible = tabRecords.filter((record) => {
     const matchesText = (record.title || "")
       .toLowerCase()
       .includes(query.trim().toLowerCase());
+
     const matchesYear =
       year === "all" || record.project_date?.startsWith(year);
+
     return matchesText && matchesYear;
   });
 
@@ -119,12 +144,38 @@ export default function Procurement() {
     setSearchParams({ tab: key }, { replace: true });
     setQuery("");
     setYear("all");
+    setDownloadError("");
+  }
+
+  async function handleDownload(record) {
+    if (!record.document_url) return;
+
+    setDownloadingId(record.id);
+    setDownloadError("");
+
+    try {
+      await downloadProcurementPdf(
+        record.document_url,
+        makeFileName(record.title)
+      );
+    } catch (err) {
+      console.error("PDF download error:", err);
+      setDownloadError(
+        `Unable to download "${record.title}": ${
+          err.message || "Something went wrong."
+        }`
+      );
+    } finally {
+      setDownloadingId(null);
+    }
   }
 
   return (
     <section className="section procurement-page">
       <div className="section-heading">
-        <p className="eyebrow green">TRANSPARENCY &amp; ACCOUNTABILITY</p>
+        <p className="eyebrow green">
+          TRANSPARENCY &amp; ACCOUNTABILITY
+        </p>
         <h2>Procurement and Bids</h2>
         <p>
           Public procurement records of the Municipality of Mabini, Pangasinan.
@@ -132,7 +183,11 @@ export default function Procurement() {
       </div>
 
       <div className="procurement-card">
-        <div className="procurement-tabs" role="tablist" aria-label="Procurement records">
+        <div
+          className="procurement-tabs"
+          role="tablist"
+          aria-label="Procurement records"
+        >
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -141,7 +196,9 @@ export default function Procurement() {
               id={`tab-${tab.key}`}
               aria-selected={tab.key === activeTab.key}
               aria-controls="procurement-panel"
-              className={tab.key === activeTab.key ? "is-active" : ""}
+              className={
+                tab.key === activeTab.key ? "is-active" : ""
+              }
               onClick={() => selectTab(tab.key)}
             >
               {tab.label}
@@ -175,7 +232,10 @@ export default function Procurement() {
 
             <label className="procurement-year">
               <span className="sr-only">Filter by year</span>
-              <select value={year} onChange={(e) => setYear(e.target.value)}>
+              <select
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+              >
                 <option value="all">All years</option>
                 {years.map((y) => (
                   <option key={y} value={y}>
@@ -192,9 +252,17 @@ export default function Procurement() {
             )}
           </div>
 
+          {downloadError && (
+            <p className="procurement-download-error" role="alert">
+              {downloadError}
+            </p>
+          )}
+
           <div className="procurement-table-wrapper">
             {loading ? (
-              <p className="procurement-message">Loading records...</p>
+              <p className="procurement-message">
+                Loading records...
+              </p>
             ) : error ? (
               <p className="procurement-message">
                 Unable to load records: {error}
@@ -220,18 +288,22 @@ export default function Procurement() {
                 <tbody>
                   {visible.map((record) => (
                     <tr key={record.id}>
-                      <td data-label="Project">{record.title}</td>
+                      <td data-label="Project">
+                        {record.title}
+                      </td>
 
                       <td data-label="PDF File">
                         {record.document_url ? (
-                          <a
-                            href={record.document_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <button
+                            type="button"
                             className="procurement-pdf-link"
+                            onClick={() => handleDownload(record)}
+                            disabled={downloadingId === record.id}
                           >
-                            View PDF
-                          </a>
+                            {downloadingId === record.id
+                              ? "Preparing PDF..."
+                              : "Download PDF"}
+                          </button>
                         ) : (
                           "No PDF available"
                         )}

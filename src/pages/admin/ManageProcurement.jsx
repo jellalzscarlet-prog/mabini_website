@@ -2,8 +2,23 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
+import { downloadProcurementPdf } from "../../lib/procurementPdf";
 
-const categories = ["Bid Notice", "Notice of Award", "Notice to Proceed"];
+const categories = [
+  "Bid Notice",
+  "Notice of Award",
+  "Notice to Proceed",
+  "Contract",
+];
+
+function makeFileName(title) {
+  const safeTitle = (title || "Procurement")
+    .replace(/[^a-zA-Z0-9-_ ]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+
+  return `${safeTitle || "Procurement"}-Mabini.pdf`;
+}
 
 export default function ManageProcurement() {
   const [records, setRecords] = useState([]);
@@ -13,12 +28,14 @@ export default function ManageProcurement() {
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [existingDocument, setExistingDocument] = useState("");
   const [editingId, setEditingId] = useState(null);
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
+  const [downloadingId, setDownloadingId] = useState(null);
 
   useEffect(() => {
     fetchRecords();
@@ -55,7 +72,7 @@ export default function ManageProcurement() {
     return matchesSearch && matchesCategory;
   });
 
-  // Records saved under an old category will not appear on the website
+  // Existing categories outside the current list need attention.
   const outdatedCount = records.filter(
     (record) => !categories.includes(record.category)
   ).length;
@@ -71,17 +88,22 @@ export default function ManageProcurement() {
     setError("");
 
     const fileInput = window.document.getElementById("procurement-pdf");
-    if (fileInput) fileInput.value = "";
+
+    if (fileInput) {
+      fileInput.value = "";
+    }
   }
 
   function editRecord(record) {
     setEditingId(record.id);
     setTitle(record.title || "");
-    // Old categories (Procurement Plan / Bids) are no longer on the list,
-    // so start the dropdown on the first valid one and let the admin choose.
+
     setCategory(
-      categories.includes(record.category) ? record.category : categories[0]
+      categories.includes(record.category)
+        ? record.category
+        : categories[0]
     );
+
     setProjectDate(record.project_date || "");
     setExistingDocument(record.document_url || "");
     setSelectedDocument(null);
@@ -182,6 +204,32 @@ export default function ManageProcurement() {
     setLoading(false);
   }
 
+  async function handleDownload(record) {
+    if (!record.document_url) return;
+
+    setDownloadingId(record.id);
+    setError("");
+    setMessage("");
+
+    try {
+      await downloadProcurementPdf(
+        record.document_url,
+        makeFileName(record.title)
+      );
+
+      setMessage(
+        `Formatted PDF for "${record.title}" is ready for download.`
+      );
+    } catch (err) {
+      console.error("PDF download error:", err);
+      setError(
+        err.message || "Unable to download the PDF document."
+      );
+    } finally {
+      setDownloadingId(null);
+    }
+  }
+
   async function deleteRecord(id) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this procurement record?"
@@ -203,7 +251,9 @@ export default function ManageProcurement() {
     } else {
       setMessage("Record deleted successfully.");
 
-      if (editingId === id) resetForm();
+      if (editingId === id) {
+        resetForm();
+      }
 
       await fetchRecords();
     }
@@ -215,8 +265,11 @@ export default function ManageProcurement() {
     <main className="manage-page">
       <header className="manage-header">
         <div>
-          <h1>Manage Procurement & Bids</h1>
-          <p>Manage Bid Notice, Notice of Award, and Notice to Proceed records.</p>
+          <h1>Manage Procurement &amp; Bids</h1>
+          <p>
+            Manage Bid Notice, Notice of Award, Notice to Proceed,
+            and Contract records.
+          </p>
         </div>
 
         <Link to="/admin/dashboard" className="back-button">
@@ -232,6 +285,7 @@ export default function ManageProcurement() {
 
         <form className="manage-form" onSubmit={handleSubmit}>
           <label>Category</label>
+
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -245,6 +299,7 @@ export default function ManageProcurement() {
           </select>
 
           <label>Name of Project</label>
+
           <input
             type="text"
             value={title}
@@ -254,6 +309,7 @@ export default function ManageProcurement() {
           />
 
           <label>Actual Project / Bidding Date</label>
+
           <input
             type="date"
             value={projectDate}
@@ -262,6 +318,7 @@ export default function ManageProcurement() {
           />
 
           <label>PDF Document</label>
+
           <input
             id="procurement-pdf"
             type="file"
@@ -274,7 +331,11 @@ export default function ManageProcurement() {
           {existingDocument && !selectedDocument && (
             <p>
               Existing PDF:{" "}
-              <a href={existingDocument} target="_blank" rel="noreferrer">
+              <a
+                href={existingDocument}
+                target="_blank"
+                rel="noreferrer"
+              >
                 View current document
               </a>
             </p>
@@ -314,9 +375,10 @@ export default function ManageProcurement() {
 
         {outdatedCount > 0 && (
           <p className="admin-error">
-            {outdatedCount} record{outdatedCount === 1 ? "" : "s"} use an old
-            category (such as Procurement Plan or Bids) and are not shown on
-            the website. Edit each one and choose a new category.
+            {outdatedCount} record{outdatedCount === 1 ? "" : "s"} use
+            an old category (such as Procurement Plan or Bids) and
+            are not shown on the website. Edit each one and choose
+            a new category.
           </p>
         )}
 
@@ -333,6 +395,7 @@ export default function ManageProcurement() {
             onChange={(e) => setFilterCategory(e.target.value)}
           >
             <option value="">All Categories</option>
+
             {categories.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -344,7 +407,9 @@ export default function ManageProcurement() {
         {loading ? (
           <p>Loading records...</p>
         ) : filteredRecords.length === 0 ? (
-          <p className="officials-empty">No procurement records found.</p>
+          <p className="officials-empty">
+            No procurement records found.
+          </p>
         ) : (
           <div className="officials-table-wrapper">
             <table className="officials-table">
@@ -363,22 +428,42 @@ export default function ManageProcurement() {
                 {filteredRecords.map((record) => (
                   <tr key={record.id}>
                     <td>{record.id}</td>
-                    <td className="official-table-name">{record.title}</td>
+
+                    <td className="official-table-name">
+                      {record.title}
+                    </td>
+
                     <td>{record.category || "—"}</td>
+
                     <td>{record.project_date || "—"}</td>
+
                     <td>
                       {record.document_url ? (
-                        <a
-                          href={record.document_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          View PDF
-                        </a>
+                        <div className="procurement-admin-pdf-actions">
+                          <a
+                            href={record.document_url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            View Original
+                          </a>
+
+                          <button
+                            type="button"
+                            className="procurement-admin-download"
+                            disabled={downloadingId === record.id}
+                            onClick={() => handleDownload(record)}
+                          >
+                            {downloadingId === record.id
+                              ? "Preparing..."
+                              : "Download PDF"}
+                          </button>
+                        </div>
                       ) : (
                         "No document"
                       )}
                     </td>
+
                     <td>
                       <div className="official-table-actions">
                         <button
