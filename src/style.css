@@ -3922,3 +3922,30 @@ section[id] {
 .mabini-official-hero .mabini-official-hero__background {
   z-index: -3;
 }
+
+.service-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.service-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: #e8f2eb;
+  color: #14583b;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.service:hover .service-icon {
+  background: #14583b;
+  color: #fff;
+}
+
+.service-top span {
+  font-size: 20px;
+}

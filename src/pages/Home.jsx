@@ -4,16 +4,58 @@ import PlaceModal from "../components/PlaceModal.jsx";
 import HeroVideo from "../components/HeroVideo.jsx";
 import { supabase } from "../lib/supabaseClient";
 
+const serviceIcons = {
+  employment: "M3 7h18v12H3z M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2 M3 13h18",
+  engineering:
+    "M3 21h18 M5 21V7l7-4 7 4v14 M9 9h2 M13 9h2 M9 13h2 M13 13h2 M10 21v-4h4v4",
+  registrar: "M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6",
+  health: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+  welfare:
+    "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1 M17 11a2.5 2.5 0 1 0 0-5 M21 19v-.5a4 4 0 0 0-3-3.9",
+  business:
+    "M4 9l1-5h14l1 5 M4 9v11h16V9 M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0 M10 20v-5h4v5",
+  agriculture:
+    "M12 21v-8 M12 13c0-4 3-7 8-7 0 5-3 8-8 8 M12 15c0-3-2-5-6-5 0 4 2 5 6 5",
+  others: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+};
+
 const services = [
   [
-    "Business Permits",
-    "Information about business permit applications and renewals.",
+    "Public Employment Service",
+    "Information about job placement, referrals, and employment assistance.",
+    "employment",
   ],
   [
-    "Civil Registry",
-    "Information about civil registration services and requirements.",
+    "Engineering",
+    "Information about building permits, infrastructure, and public works.",
+    "engineering",
   ],
-  ["Health Services", "Updates about local health programs and services."],
+  [
+    "Civil Registrar",
+    "Information about civil registration services and requirements.",
+    "registrar",
+  ],
+  ["Health Services", "Updates about local health programs and services.", "health"],
+  [
+    "Social Welfare",
+    "Information about social assistance and community welfare programs.",
+    "welfare",
+  ],
+  [
+    "Business Permits and Licensing",
+    "Information about business permit applications and renewals.",
+    "business",
+  ],
+  [
+    "Agriculture",
+    "Information about farming programs, assistance, and agricultural services.",
+    "agriculture",
+  ],
+  [
+    "Others",
+    "Information about other municipal offices and services.",
+    "others",
+  ],
 ];
 
 const hotlines = [
@@ -257,9 +299,25 @@ export default function Home() {
         </div>
 
         <div className="service-grid">
-          {services.map(([title, desc], i) => (
+          {services.map(([title, desc, icon], i) => (
             <div className="service" key={title}>
-              <span>0{i + 1}</span>
+              <div className="service-top">
+                <div className="service-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="26"
+                    height="26"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d={serviceIcons[icon]} />
+                  </svg>
+                </div>
+                <span>0{i + 1}</span>
+              </div>
               <h3>{title}</h3>
               <p>{desc}</p>
             </div>
@@ -267,9 +325,7 @@ export default function Home() {
         </div>
 
         <p className="note centered">
-          Civil Registry, Business Permits, and Health Services online services are soon to be available. For more
-          information, please visit the Municipal Hall or contact the respective
-          offices.
+          Online services are soon to be available. For more information, please visit the Municipal Hall or contact the respective offices.
         </p>
       </section>
     </main>
