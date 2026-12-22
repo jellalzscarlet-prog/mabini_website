@@ -1,0 +1,42 @@
+/* ManageNews.jsx */
+
+.news-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.news-gallery-item {
+  min-width: 0;
+}
+
+.news-gallery-item button {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+
+.news-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+
+.news-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.news-table-description {
+  min-width: 220px;
+  max-width: 300px;
+  line-height: 1.5;
+  color: #555;
+}
+
+.news-gallery-preview { margin: 18px 0; }
+
+.news-gallery-preview h3 { color: #14583b; margin: 0 0 10px; }

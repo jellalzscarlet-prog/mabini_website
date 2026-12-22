@@ -1,0 +1,47 @@
+/* ManageProcurement.jsx */
+
+.procurement-admin-pdf-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.procurement-admin-download {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #14583b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.procurement-admin-download:hover:not(:disabled) {
+  background: #0b3825;
+}
+
+.procurement-admin-download:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 640px) {
+
+.procurement-admin-pdf-actions {
+    align-items: flex-start;
+  }
+}
+
+.save-status,
+.admin-success {
+  padding: 10px 14px;
+  border-left: 4px solid #2e7d32;
+  border-radius: 5px;
+  background: #e9f0e9;
+  color: #14583b;
+}
+
+.form-note { margin: 0; color: #66716b; font-size: 13px; }

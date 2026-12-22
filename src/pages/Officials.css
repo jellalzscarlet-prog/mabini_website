@@ -1,0 +1,341 @@
+/* Officials.jsx */
+
+.officials-grid {
+  align-items: stretch;
+}
+
+.officials-card {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  height: 100%;
+}
+
+.officials-image-wrapper {
+  width: 100%;
+  height: 210px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: #fff;
+}
+
+.officials-card .card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 12px;
+}
+
+.officials-card .card-body h3 {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.officials-card .card-body p {
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+
+.officials-image-wrapper {
+    height: 155px;
+  }
+
+.officials-card .card-body {
+    padding: 14px 8px;
+  }
+
+.officials-card .card-body h3 {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+.officials-card .card-body p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+
+.officials-image-wrapper {
+    height: 200px;
+  }
+}
+
+.officials-page .officials-leadership {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 1050px;
+  margin: 40px auto 55px;
+}
+
+.officials-page .leadership-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5e9e3;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #26352e;
+  box-shadow: 0 5px 20px rgba(20, 88, 59, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.officials-page .leadership-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(20, 88, 59, 0.15);
+}
+
+.officials-page .leadership-image {
+  width: 100%;
+  height: 370px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 15px;
+  background: #f5f1e7;
+}
+
+.officials-page .leadership-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.officials-page .leadership-info {
+  padding: 24px 20px;
+  text-align: center;
+  border-top: 3px solid #d9bd70;
+}
+
+.officials-page .leadership-info span {
+  display: block;
+  margin-bottom: 9px;
+  color: #a18442;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.officials-page .leadership-info h3 {
+  margin: 0 0 12px;
+  color: #14583b;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.officials-page .leadership-info p {
+  margin: 0;
+  color: #68756d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.officials-page .leadership-card:hover .leadership-info p {
+  color: #14583b;
+}
+
+@media (max-width: 768px) {
+
+.officials-page .officials-leadership {
+    gap: 18px;
+    margin: 30px auto 40px;
+  }
+
+.officials-page .leadership-image {
+    height: 300px;
+  }
+
+.officials-page .leadership-info h3 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 550px) {
+
+.officials-page .officials-leadership {
+    grid-template-columns: 1fr;
+    max-width: 380px;
+    gap: 22px;
+  }
+
+.officials-page .leadership-image {
+    height: 340px;
+  }
+}
+
+@media (max-width: 380px) {
+
+.officials-page .leadership-image {
+    height: 290px;
+  }
+}
+
+.officials-page .officials-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 35px auto 0;
+}
+
+.officials-page .officials-grid .officials-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 22px;
+  width: 100%;
+  min-height: 125px;
+  padding: 15px 22px;
+  overflow: hidden;
+
+  background: #14583b;
+  border: 1px solid rgba(217, 189, 112, 0.55);
+  border-radius: 12px;
+
+  color: #fff;
+  text-decoration: none;
+  text-align: left;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.officials-page .officials-grid .officials-card:hover {
+  background: #10472f;
+  transform: translateY(-3px);
+}
+
+.officials-page .officials-logo-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 95px;
+  width: 95px;
+  height: 95px;
+  padding: 8px;
+
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.officials-page .officials-logo-wrapper img,
+.officials-page .officials-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.officials-page .officials-card .officials-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  min-width: 0;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.officials-page .officials-card .officials-card-body h3 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.officials-page .officials-card .officials-card-body p {
+  margin: 0;
+  color: #e4ce8b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+
+.officials-page .officials-grid .officials-card {
+    min-height: 105px;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+
+.officials-page .officials-logo-wrapper {
+    flex-basis: 78px;
+    width: 78px;
+    height: 78px;
+  }
+
+.officials-page .officials-card .officials-card-body h3 {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+
+.officials-page .officials-grid {
+    gap: 12px;
+  }
+
+.officials-page .officials-grid .officials-card {
+    min-height: 90px;
+    gap: 13px;
+    padding: 10px 12px;
+  }
+
+.officials-page .officials-logo-wrapper {
+    flex-basis: 65px;
+    width: 65px;
+    height: 65px;
+    padding: 6px;
+  }
+
+.officials-page .officials-card .officials-card-body h3 {
+    font-size: 14px;
+  }
+
+.officials-page .officials-card .officials-card-body p {
+    font-size: 12px;
+  }
+}
+
+.officials-page .officials-grid .officials-card {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.officials-page .officials-grid .officials-card .officials-card-body {
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.officials-page .officials-grid .officials-card .officials-card-body h3,
+.officials-page .officials-grid .officials-card .officials-card-body p {
+  width: 100%;
+  margin-left: 0;
+  text-align: left;
+}
+
+.officials-page .officials-grid .officials-card .officials-card-body h3 {
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}

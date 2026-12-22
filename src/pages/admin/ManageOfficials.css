@@ -1,0 +1,99 @@
+/* ManageOfficials.jsx */
+
+.official-preview {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
+.officials-reorder-note {
+  font-size: 13px;
+  color: #68756d;
+  margin-top: 5px;
+}
+
+.official-table-actions .move-up-button,
+.official-table-actions .move-down-button {
+  background: #e5eee8;
+  color: #14583b;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.official-table-actions .move-up-button:hover:not(:disabled),
+.official-table-actions .move-down-button:hover:not(:disabled) {
+  background: #14583b;
+  color: white;
+}
+
+.official-toast {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+
+  width: min(380px, calc(100% - 30px));
+  padding: 17px;
+
+  background: #ffffff;
+  border-left: 5px solid #198754;
+  border-radius: 10px;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+
+  animation: officialToastIn 0.3s ease;
+}
+
+.official-toast__icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  color: white;
+  background: #198754;
+  border-radius: 50%;
+
+  font-weight: bold;
+}
+
+.official-toast__content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.official-toast__close {
+  border: none;
+  background: transparent;
+  color: #888;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+
+.official-toast {
+    top: 15px;
+    right: 15px;
+  }
+}
+
+.save-status,
+.admin-success {
+  padding: 10px 14px;
+  border-left: 4px solid #2e7d32;
+  border-radius: 5px;
+  background: #e9f0e9;
+  color: #14583b;
+}

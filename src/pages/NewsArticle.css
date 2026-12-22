@@ -1,0 +1,381 @@
+/* NewsArticle.jsx */
+
+.news-article-page {
+  width: min(100% - 40px, 1050px);
+  margin: 50px auto;
+  padding-bottom: 50px;
+}
+
+@media (max-width: 760px) {
+
+.news-article-page {
+    width: calc(100% - 24px);
+    margin: 25px auto;
+  }
+}
+
+.news-article-page {
+  min-height: 100vh;
+  background: #f5f1e7;
+  color: #26352e;
+  padding-bottom: 60px;
+}
+
+.article-hero {
+  position: relative;
+  height: 570px;
+  width: 100%;
+  overflow: hidden;
+  background: #123f2d;
+  color: white;
+}
+
+.article-hero-slides,
+.article-hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.article-hero-slide {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.article-hero-slide.active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.article-hero-placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #123f2d, #28754d);
+}
+
+.article-hero-inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1350px;
+  height: 100%;
+  margin: auto;
+  padding: 30px 55px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.article-hero-gold-line {
+  position: absolute;
+  z-index: 4;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    #c7a64d,
+    #f2e2a6,
+    #c7a64d
+  );
+  clip-path: polygon(0 0, 45% 100%, 100% 0, 100% 100%, 0 100%);
+}
+
+.article-arrow {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  color: white;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.article-arrow:hover {
+  background: #14583b;
+}
+
+.article-arrow-left {
+  left: 20px;
+}
+
+.article-arrow-right {
+  right: 20px;
+}
+
+.article-slide-indicators {
+  position: absolute;
+  z-index: 5;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+
+.article-thumbnails {
+  position: relative;
+  z-index: 6;
+  max-width: 1300px;
+  margin: -1px auto 0;
+  padding: 18px 25px;
+}
+
+.article-thumbnails-inner {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.article-thumbnail {
+  height: 105px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 11px;
+  background: white;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.article-thumbnail:hover img {
+  transform: scale(1.06);
+}
+
+.article-thumbnail.selected {
+  border-color: #14583b;
+}
+
+.article-content-section {
+  max-width: 1300px;
+  margin: 10px auto 0;
+  padding: 10px 35px 30px;
+}
+
+.article-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+  color: #65736a;
+  font-size: 13px;
+}
+
+.article-content-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 55px;
+  align-items: start;
+}
+
+.article-main-content {
+  min-width: 0;
+}
+
+.article-section-label {
+  color: #927b37;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.article-content-date {
+  color: #788078;
+  font-size: 13px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #dedbce;
+}
+
+.article-body {
+  padding-top: 20px;
+  color: #344238;
+  font-size: 16px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.article-content-bottom {
+  margin-top: 35px;
+}
+
+.article-information-card {
+  background: #e8edda;
+  border: 1px solid #dce3ce;
+  border-radius: 17px;
+  padding: 25px;
+  box-shadow: 0 5px 20px rgba(20, 50, 30, 0.06);
+}
+
+.article-information-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #14583b;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #d1dac4;
+  margin-bottom: 20px;
+}
+
+.article-information-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.article-info-icon {
+  font-size: 19px;
+}
+
+.article-information-note {
+  border-top: 1px solid #d1dac4;
+  padding-top: 17px;
+  color: #65736a;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.article-more-news {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #14583b;
+  color: white;
+  text-decoration: none;
+  border-radius: 30px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 20px;
+  transition: 0.2s ease;
+}
+
+.article-more-news:hover {
+  background: #26764f;
+}
+
+.news-loading,
+.news-error {
+  max-width: 900px;
+  margin: 80px auto;
+  padding: 30px;
+  text-align: center;
+}
+
+.news-back-link {
+  color: #14583b;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+
+.article-content-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+.article-information-card {
+    max-width: 100%;
+  }
+
+.article-hero {
+    height: 540px;
+  }
+
+.article-thumbnails-inner {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+
+.article-hero {
+    height: 570px;
+  }
+
+.article-hero-inner {
+    padding: 22px 25px;
+  }
+
+.article-arrow {
+    width: 35px;
+    height: 35px;
+    font-size: 23px;
+  }
+
+.article-arrow-left {
+    left: 8px;
+  }
+
+.article-arrow-right {
+    right: 8px;
+  }
+
+.article-thumbnails {
+    padding: 12px;
+  }
+
+.article-thumbnails-inner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+.article-thumbnail {
+    height: 75px;
+  }
+
+.article-content-section {
+    padding: 15px 20px;
+  }
+
+.article-breadcrumb {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+.article-body {
+    font-size: 14px;
+  }
+
+.article-information-card {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+.article-hero-slide {
+    transition: none;
+  }
+}
+
+.article-hero-slide img.article-hero-blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.5);
+  transform: scale(1.1);
+}
+
+.article-hero-slide img:not(.article-hero-blur) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.article-hero-zoom:focus-visible { outline: 3px solid #d6b875; outline-offset: -6px; }

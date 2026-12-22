@@ -1,0 +1,10 @@
+/* AdminGuard.jsx */
+
+.admin-guard-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  color: #14583b;
+  font-weight: bold;
+}
