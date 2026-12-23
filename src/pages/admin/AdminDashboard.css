@@ -5,25 +5,11 @@
 }
 
 .admin-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
   margin-top: 25px;
 }
 
 .admin-card {
-  display: block;
-  background: white;
-  padding: 25px;
-  border-radius: 10px;
-  text-decoration: none;
   color: #26352e;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.admin-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 }
 
 .dashboard-welcome {
@@ -123,6 +109,10 @@
   background: #e9eee8;
   padding: 5px;
   border-radius: 9px;
+}
+
+.analytics-periods button:hover {
+  background: #dce6dc;
 }
 
 .analytics-periods button.active {

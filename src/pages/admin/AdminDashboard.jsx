@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
+import "./AdminDashboard.css";
 
 const periods = [
   { value: "day", label: "Today" },
@@ -263,6 +264,7 @@ export default function AdminDashboard() {
     { label: "Dashboard", path: "/admin/dashboard", icon: "▦" },
     { label: "News & Events", path: "/admin/news", icon: "▤" },
     { label: "Featured Places", path: "/admin/places", icon: "⌖" },
+    { label: "Municipal Services", path: "/admin/services", icon: "✚" },
     { label: "Municipal Officials", path: "/admin/officials", icon: "♙" },
     { label: "Procurement & Bids", path: "/admin/procurement", icon: "▣" },
     { label: "Hero Video", path: "/admin/hero", icon: "▶" },
@@ -586,6 +588,12 @@ export default function AdminDashboard() {
                   "Manage tourist destinations, photos, locations, and activities.",
                   "/admin/places",
                   "Manage Places",
+                ],
+                [
+                  "Municipal Services",
+                  "Edit service pages, requirements, and office name cards.",
+                  "/admin/services",
+                  "Manage Services",
                 ],
                 [
                   "Municipal Officials",

@@ -12,6 +12,7 @@ import Officials from "./pages/Officials.jsx";
 import Members from "./pages/Members.jsx";
 import Procurement from "./pages/Procurement.jsx";
 import NewsArticle from "./pages/NewsArticle.jsx";
+import ServicePage from "./pages/ServicePage.jsx";
 
 import AdminLogin from "./pages/admin/AdminLogin.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
@@ -21,6 +22,7 @@ import ManageOfficials from "./pages/admin/ManageOfficials.jsx";
 import ManageProcurement from "./pages/admin/ManageProcurement.jsx";
 import ManagePlaces from "./pages/admin/ManagePlaces.jsx";
 import ManageHero from "./pages/admin/ManageHero.jsx";
+import ManageServices from "./pages/admin/ManageServices.jsx";
 
 export default function App() {
   const location = useLocation();
@@ -55,6 +57,7 @@ export default function App() {
           {/* Public Website */}
           <Route path="/" element={<Home />} />
           <Route path="/news/:id" element={<NewsArticle />} />
+          <Route path="/services/:slug" element={<ServicePage />} />
           <Route path="/mayor" element={<Mayor />} />
           <Route path="/vice-mayor" element={<ViceMayor />} />
           <Route path="/officials" element={<Officials />} />
@@ -122,6 +125,15 @@ export default function App() {
             element={
               <AdminGuard>
                 <ManageHero />
+              </AdminGuard>
+            }
+          />
+
+          <Route
+            path="/admin/services"
+            element={
+              <AdminGuard>
+                <ManageServices />
               </AdminGuard>
             }
           />
